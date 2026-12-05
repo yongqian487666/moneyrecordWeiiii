@@ -832,7 +832,24 @@
 
 <div class="modal" id="balance-modal">
     <div class="modal-content">
-        <h3 style="margin-bottom: 15px; font-weight: bold;">修改帳戶餘額</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; font-weight: bold;">修改帳戶餘額</h3>
+            <button type="button" class="header-calc-btn" onclick="openIphoneCalc()" aria-label="計算機">
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="2" width="16" height="20" rx="2.5"/>
+                    <line x1="8" y1="6.5" x2="16" y2="6.5"/>
+                    <circle cx="8" cy="11" r="0.8" fill="currentColor"/>
+                    <circle cx="12" cy="11" r="0.8" fill="currentColor"/>
+                    <circle cx="16" cy="11" r="0.8" fill="currentColor"/>
+                    <circle cx="8" cy="14.5" r="0.8" fill="currentColor"/>
+                    <circle cx="12" cy="14.5" r="0.8" fill="currentColor"/>
+                    <circle cx="16" cy="14.5" r="0.8" fill="currentColor"/>
+                    <circle cx="8" cy="18" r="0.8" fill="currentColor"/>
+                    <circle cx="12" cy="18" r="0.8" fill="currentColor"/>
+                    <circle cx="16" cy="18" r="0.8" fill="currentColor"/>
+                </svg>
+            </button>
+        </div>
         <p style="font-size: 13px; color: var(--text-light); margin-bottom: 20px;">請輸入各帳戶「目前」的實際餘額，系統會自動產生一筆校正紀錄對齊金額。</p>
         <div class="form-group"><label>郵局</label><input type="number" id="init-post" inputmode="decimal"></div>
         <div class="form-group"><label>現金</label><input type="number" id="init-cash" inputmode="decimal"></div>
