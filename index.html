@@ -118,10 +118,16 @@
         .detail-filter-btn.active-expense { background: var(--expense); border-color: var(--expense); color: white; }
         .detail-filter-btn.active-transfer { background: var(--transfer); border-color: var(--transfer); color: white; }
 
-        .partial-sum-btn { padding: 7px 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: rgba(110, 193, 242, 0.16); color: #2b86c5; font-size: 12.5px; font-weight: bold; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+        .details-action-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .partial-sum-btn { padding: 6px 9px; border-radius: 10px; border: 1.5px solid var(--accent); background: rgba(110, 193, 242, 0.16); color: #2b86c5; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; white-space: nowrap; flex-shrink: 0; }
         body.dark-mode .partial-sum-btn { color: var(--accent); }
         .partial-sum-btn.active { background: var(--accent); color: #ffffff; }
         .partial-sum-btn:active { transform: scale(0.96); }
+
+        .mini-search-input { flex: 1; min-width: 0; width: 0; padding: 6px 9px; border-radius: 10px; border: 1.5px solid var(--border-color); background: rgba(255, 255, 255, 0.78); color: var(--text-main); font-size: 12px; font-weight: bold; outline: none; transition: border-color 0.2s; user-select: text; -webkit-user-select: text; }
+        body.dark-mode .mini-search-input { background: rgba(0, 0, 0, 0.22); }
+        .mini-search-input:focus { border-color: var(--accent); }
+        .mini-search-input::placeholder { color: var(--text-light); font-weight: normal; font-size: 11.5px; }
 
         .partial-bar { display: none; position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 440px; background: var(--card-strong); border: 1.5px solid var(--accent); border-radius: 18px; padding: 11px 14px; box-shadow: 0 8px 24px rgba(40, 110, 160, 0.22); z-index: 150; justify-content: space-between; align-items: center; gap: 10px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
         .partial-bar.show { display: flex; }
@@ -207,13 +213,15 @@
         .mini-cal-dow { font-size: 11px; font-weight: bold; color: var(--text-light); padding-bottom: 4px; }
         .mini-cal-cell { min-height: 44px; border-radius: 10px; border: 1px solid transparent; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 4px 2px; cursor: pointer; transition: 0.15s; }
         .mini-cal-cell.empty { cursor: default; pointer-events: none; }
-        .mini-cal-cell.exp-tier-1 { background-color: rgba(255, 123, 137, 0.11); border-color: rgba(255, 123, 137, 0.24); }
-        .mini-cal-cell.exp-tier-2 { background-color: rgba(255, 123, 137, 0.22); border-color: rgba(255, 123, 137, 0.42); }
-        .mini-cal-cell.exp-tier-3 { background-color: rgba(255, 123, 137, 0.34); border-color: rgba(255, 123, 137, 0.62); }
-        body.dark-mode .mini-cal-cell.exp-tier-1 { background-color: rgba(255, 123, 137, 0.13); border-color: rgba(255, 123, 137, 0.26); }
-        body.dark-mode .mini-cal-cell.exp-tier-2 { background-color: rgba(255, 123, 137, 0.25); border-color: rgba(255, 123, 137, 0.44); }
-        body.dark-mode .mini-cal-cell.exp-tier-3 { background-color: rgba(255, 123, 137, 0.38); border-color: rgba(255, 123, 137, 0.64); }
-        .mini-cal-cell.is-cutoff { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 900; }
+        .mini-cal-cell.exp-tier-1 { background-color: rgba(255, 123, 137, 0.11); border-color: rgba(255, 123, 137, 0.28); }
+        .mini-cal-cell.exp-tier-2 { background-color: rgba(255, 123, 137, 0.22); border-color: rgba(255, 123, 137, 0.45); }
+        .mini-cal-cell.exp-tier-3 { background-color: rgba(255, 123, 137, 0.34); border-color: rgba(255, 123, 137, 0.65); }
+        body.dark-mode .mini-cal-cell.exp-tier-1 { background-color: rgba(255, 123, 137, 0.13); border-color: rgba(255, 123, 137, 0.30); }
+        body.dark-mode .mini-cal-cell.exp-tier-2 { background-color: rgba(255, 123, 137, 0.25); border-color: rgba(255, 123, 137, 0.48); }
+        body.dark-mode .mini-cal-cell.exp-tier-3 { background-color: rgba(255, 123, 137, 0.38); border-color: rgba(255, 123, 137, 0.68); }
+        .mini-cal-cell.has-exp.is-cutoff { border-width: 2px; border-color: var(--expense); font-weight: 900; }
+        body.dark-mode .mini-cal-cell.has-exp.is-cutoff { border-width: 2px; border-color: var(--expense); }
+        .mini-cal-cell:not(.has-exp).is-cutoff { border: 1.5px solid var(--accent); font-weight: 900; }
         .mini-cal-cell:active { transform: scale(0.95); }
         .mini-cal-day-num { font-size: 12px; font-weight: bold; color: var(--text-main); line-height: 1.2; }
         .mini-cal-exp-amt { font-size: 10px; font-weight: 900; color: var(--expense); margin-top: 2px; word-break: break-all; line-height: 1.1; }
@@ -306,18 +314,18 @@
         body.dark-mode .btn-cancel { background: var(--border-color); border: none; }
 
         .custom-select-wrapper { position: relative; user-select: none; width: 100%; }
-        .custom-select-wrapper.inline { width: auto; min-width: 90px; }
+        .custom-select-wrapper.inline { width: auto; min-width: 72px; flex-shrink: 0; }
         .custom-select { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1.5px solid var(--border-color); border-radius: 14px; background: var(--tx-bg); color: var(--text-main); font-size: 14px; font-weight: bold; cursor: pointer; }
-        .custom-select.inline { padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: normal; }
+        .custom-select.inline { padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; gap: 4px; }
         .custom-select:hover, .custom-select.open { border-color: var(--accent); }
-        .custom-select::after { content: '▼'; font-size: 10px; color: var(--text-light); transition: transform 0.3s; }
+        .custom-select::after { content: '▼'; font-size: 9px; color: var(--text-light); transition: transform 0.3s; }
         .custom-select.open::after { transform: rotate(180deg); }
         .custom-options { position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: #f4faff; border-radius: 14px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); border: 1.5px solid var(--border-color); overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s; z-index: 100; max-height: 200px; overflow-y: auto; }
         body.dark-mode .custom-options { background: var(--card-bg); }
-        .custom-select-wrapper.inline .custom-options { right: auto; min-width: 100%; }
+        .custom-select-wrapper.inline .custom-options { left: auto; right: 0; min-width: 84px; }
         .custom-select.open + .custom-options { opacity: 1; visibility: visible; transform: translateY(0); }
         .custom-option { padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--text-main); border-bottom: 1px solid rgba(0,0,0,0.03); }
-        .custom-select-wrapper.inline .custom-option { padding: 10px 12px; font-size: 13px; }
+        .custom-select-wrapper.inline .custom-option { padding: 9px 10px; font-size: 12px; }
         .custom-option:last-child { border-bottom: none; }
         .custom-option:hover { background: rgba(123, 202, 245, 0.15); color: var(--accent); }
         .custom-option.selected { background: var(--accent); color: white; font-weight: bold; }
@@ -468,7 +476,7 @@
                 <div class="mini-cal-grid" id="mini-cal-grid"></div>
             </div>
 
-            <!-- 搬到日曆下面、緊貼圖表的標題與切換列 -->
+            <!-- 趨勢標題與切換列 -->
             <div class="chart-card-top">
                 <span class="chart-card-title" id="ledger-chart-title">本月消費趨勢</span>
                 <div class="chart-top-controls">
@@ -510,20 +518,18 @@
                 <button class="detail-filter-btn" id="btn-det-filter-income" onclick="setDetailsFilter('income')">收入</button>
                 <button class="detail-filter-btn" id="btn-det-filter-transfer" onclick="setDetailsFilter('transfer')">轉帳</button>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div class="details-action-row">
                 <button type="button" class="partial-sum-btn" id="btn-partial-details" onclick="togglePartialSelectMode('details')">部分加總</button>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 13px; font-weight: bold; color: var(--text-light);">排序</span>
-                    <div class="custom-select-wrapper inline" id="details-sort-wrapper">
-                        <div class="custom-select inline" onclick="toggleSelect('details-sort-wrapper')">新到舊</div>
-                        <div class="custom-options">
-                            <div class="custom-option selected" onclick="selectOption('details-sort-wrapper', 'date-desc', '新到舊', renderDetailsPage)">新到舊</div>
-                            <div class="custom-option" onclick="selectOption('details-sort-wrapper', 'date-asc', '舊到新', renderDetailsPage)">舊到新</div>
-                            <div class="custom-option" onclick="selectOption('details-sort-wrapper', 'amount-desc', '高到低', renderDetailsPage)">高到低</div>
-                            <div class="custom-option" onclick="selectOption('details-sort-wrapper', 'amount-asc', '低到高', renderDetailsPage)">低到高</div>
-                        </div>
-                        <input type="hidden" id="details-sort" value="date-desc">
+                <input type="text" class="mini-search-input" id="details-search-input" placeholder="搜尋" oninput="renderDetailsPage()">
+                <div class="custom-select-wrapper inline" id="details-sort-wrapper">
+                    <div class="custom-select inline" onclick="toggleSelect('details-sort-wrapper')">新到舊</div>
+                    <div class="custom-options">
+                        <div class="custom-option selected" onclick="selectOption('details-sort-wrapper', 'date-desc', '新到舊', renderDetailsPage)">新到舊</div>
+                        <div class="custom-option" onclick="selectOption('details-sort-wrapper', 'date-asc', '舊到新', renderDetailsPage)">舊到新</div>
+                        <div class="custom-option" onclick="selectOption('details-sort-wrapper', 'amount-desc', '高到低', renderDetailsPage)">高到低</div>
+                        <div class="custom-option" onclick="selectOption('details-sort-wrapper', 'amount-asc', '低到高', renderDetailsPage)">低到高</div>
                     </div>
+                    <input type="hidden" id="details-sort" value="date-desc">
                 </div>
             </div>
         </div>
@@ -570,7 +576,7 @@
     <div class="nav-item" id="nav-ledger" onclick="switchPage('ledger')"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg><span>查帳</span></div>
     <div style="flex: 1; display: flex; justify-content: center; align-items: center;"><div class="nav-add" onclick="openModal()">+</div></div>
     <div class="nav-item" id="nav-details" onclick="switchPage('details')"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg><span>明細</span></div>
-    <div class="nav-item" id="nav-settings" onclick="switchPage('settings')"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg><span>設置</span></div>
+    <div class="nav-item" id="nav-settings" onclick="switchPage('settings')"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5-0.38,1.03-0.7,1.62-0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg><span>設置</span></div>
 </nav>
 
 <!-- 單日消費紀錄視窗 -->
@@ -975,10 +981,11 @@
                 continue;
             }
             const expAmt = expByDay[day] || 0;
+            const hasExp = expAmt > 0;
             const tierCls = getExpenseTierClass(expAmt);
             const isCutoffDay = (viewingDate.getFullYear() === y && viewingDate.getMonth() === m && viewingDate.getDate() === day);
-            const cls = `mini-cal-cell${tierCls ? ' ' + tierCls : ''}${isCutoffDay ? ' is-cutoff' : ''}`;
-            const amtHtml = expAmt > 0 ? `<span class="mini-cal-exp-amt">-${expAmt.toLocaleString()}</span>` : '';
+            const cls = `mini-cal-cell${hasExp ? ' has-exp ' + tierCls : ''}${isCutoffDay ? ' is-cutoff' : ''}`;
+            const amtHtml = hasExp ? `<span class="mini-cal-exp-amt">-${expAmt.toLocaleString()}</span>` : '';
             html += `<div class="${cls}" onclick="openDayTxDetailModal(${y}, ${m}, ${day})"><span class="mini-cal-day-num">${day}</span>${amtHtml}</div>`;
         }
         grid.innerHTML = html;
@@ -1430,11 +1437,14 @@
             rangeLabel = detailsRangeDays === 15 ? '半月' : `${detailsRangeDays}天`;
         }
 
+        const searchEl = document.getElementById('details-search-input');
+        const kw = searchEl ? searchEl.value.trim() : '';
+
         let rangeTx = db.transactions.filter(t => t.type !== 'adjust' && t.timestamp >= startDate.getTime() && t.timestamp <= endDate.getTime());
         if (detailsFilterType !== 'all') {
             rangeTx = rangeTx.filter(t => t.type === detailsFilterType);
         }
-        rangeTx = applyFilterAndSort(rangeTx, null, 'details-sort');
+        rangeTx = applyFilterAndSort(rangeTx, null, 'details-sort', kw);
 
         let inc = 0, exp = 0, tr = 0;
         rangeTx.forEach(tx => {
