@@ -208,6 +208,21 @@
         .chart-toggle-btn:active { transform: scale(0.95); }
         .chart-toggle-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+        /* 比例模式類別佔比清單 */
+        .ratio-cat-list { display: none; flex-direction: column; gap: 8px; margin-top: 14px; }
+        .ratio-cat-list.show { display: flex; }
+        .ratio-cat-row { background: rgba(255, 255, 255, 0.72); border: 1.5px solid var(--card-border); border-radius: 14px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform 0.12s, border-color 0.2s; }
+        body.dark-mode .ratio-cat-row { background: rgba(0, 0, 0, 0.22); }
+        .ratio-cat-row:active { transform: scale(0.98); border-color: var(--accent); }
+        .ratio-cat-left { display: flex; align-items: center; gap: 10px; }
+        .ratio-cat-emoji { width: 32px; height: 32px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 17px; background: rgba(123, 202, 245, 0.18); flex-shrink: 0; }
+        .ratio-cat-name { font-size: 14.5px; font-weight: 900; color: var(--text-main); }
+        .ratio-cat-right { display: flex; align-items: center; gap: 10px; text-align: right; }
+        .ratio-cat-pct { font-size: 14px; font-weight: 900; padding: 2px 8px; border-radius: 8px; background: rgba(123, 202, 245, 0.2); color: #2b86c5; }
+        body.dark-mode .ratio-cat-pct { color: var(--accent); }
+        .ratio-cat-amt { font-size: 15px; font-weight: 900; color: var(--text-main); min-width: 56px; }
+        .ratio-cat-arrow { font-size: 12px; color: var(--text-light); font-weight: bold; }
+
         .mini-cal-box { background: rgba(255, 255, 255, 0.62); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 12px; }
         body.dark-mode .mini-cal-box { background: rgba(0, 0, 0, 0.2); }
         .mini-cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 900; color: var(--text-main); }
@@ -539,6 +554,8 @@
                     <div class="doughnut-center-val" id="doughnut-center-val">$ 0</div>
                 </div>
             </div>
+
+            <div class="ratio-cat-list" id="ratio-cat-list"></div>
         </div>
     </div>
 
@@ -600,6 +617,31 @@
             <input type="file" id="import-file" accept=".json" style="display:none;" onchange="handleImport(event)">
         </div>
         <div class="settings-card"><span class="settings-title">深色模式</span><button onclick="toggleTheme()" id="theme-btn">切換</button></div>
+    </div>
+</div>
+
+<!-- 類別比例明細視窗 -->
+<div class="modal" id="cat-detail-modal" onclick="closeCatDetailModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h3 id="cat-detail-title" style="font-weight: bold; text-align: left; flex: 1;">類別明細</h3>
+            <div class="custom-select-wrapper inline" id="cat-detail-sort-wrapper">
+                <div class="custom-select inline" onclick="toggleSelect('cat-detail-sort-wrapper')">新到舊</div>
+                <div class="custom-options">
+                    <div class="custom-option selected" onclick="selectOption('cat-detail-sort-wrapper', 'date-desc', '新到舊', renderCatDetailModalList)">新到舊</div>
+                    <div class="custom-option" onclick="selectOption('cat-detail-sort-wrapper', 'date-asc', '舊到新', renderCatDetailModalList)">舊到新</div>
+                    <div class="custom-option" onclick="selectOption('cat-detail-sort-wrapper', 'amount-desc', '高到低', renderCatDetailModalList)">高到低</div>
+                    <div class="custom-option" onclick="selectOption('cat-detail-sort-wrapper', 'amount-asc', '低到高', renderCatDetailModalList)">低到高</div>
+                </div>
+                <input type="hidden" id="cat-detail-sort" value="date-desc">
+            </div>
+        </div>
+        <div class="daily-summary-card" style="margin-bottom: 14px;">
+            <span class="daily-summary-date" id="cat-detail-sub">共 0 筆</span>
+            <span class="daily-summary-total" id="cat-detail-total">$ 0</span>
+        </div>
+        <div id="cat-detail-list" style="max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px;"></div>
+        <button class="btn-cancel" style="width: 100%; margin-top: 18px; border-radius: 12px;" onclick="closeCatDetailModal()">關閉視窗</button>
     </div>
 </div>
 
@@ -871,7 +913,9 @@
     let partialSelectContext = null;
     let selectedPartialIds = new Set();
 
-    // iPhone 計算機狀態
+    let activeCatModalCategory = null;
+    let activeCatModalFlowType = 'expense';
+
     let ipState = {
         current: '0',
         stored: null,
@@ -1276,6 +1320,83 @@
         trackModal(false);
     }
 
+    function openCatDetailModal(catName, flowType) {
+        activeCatModalCategory = catName;
+        activeCatModalFlowType = flowType || ledgerFlowType;
+        selectOption('cat-detail-sort-wrapper', 'date-desc', '新到舊', renderCatDetailModalList);
+        const mod = document.getElementById('cat-detail-modal');
+        mod.style.display = 'flex';
+        setTimeout(() => mod.classList.add('show'), 10);
+        trackModal(true);
+    }
+
+    function closeCatDetailModal() {
+        const mod = document.getElementById('cat-detail-modal');
+        if (!mod.classList.contains('show')) return;
+        mod.classList.remove('show');
+        setTimeout(() => mod.style.display = 'none', 300);
+        trackModal(false);
+    }
+
+    function renderCatDetailModalList() {
+        if (!activeCatModalCategory) return;
+        const rangeInfo = getLedgerRangeInfo();
+        const isInc = activeCatModalFlowType === 'income';
+        const catObj = getCategoryObj(activeCatModalCategory, activeCatModalFlowType);
+
+        let list = db.transactions.filter(t =>
+            t.type === activeCatModalFlowType &&
+            (t.category || '其他') === activeCatModalCategory &&
+            t.timestamp >= rangeInfo.startMs &&
+            t.timestamp <= rangeInfo.endMs
+        );
+        list = applyFilterAndSort(list, null, 'cat-detail-sort', '');
+
+        const totalAmt = list.reduce((s, t) => s + t.amount, 0);
+        document.getElementById('cat-detail-title').innerText = `${catObj.emoji} ${activeCatModalCategory}（${rangeInfo.labelPrefix}）`;
+        document.getElementById('cat-detail-sub').innerText = `共 ${list.length} 筆${isInc ? '收入' : '支出'}`;
+
+        const totEl = document.getElementById('cat-detail-total');
+        totEl.className = 'daily-summary-total ' + (totalAmt > 0 ? (isInc ? 'pos' : 'neg') : 'zero');
+        totEl.innerText = totalAmt > 0 ? `$ ${isInc ? '+' : '-'}${totalAmt.toLocaleString()}` : '$ 0';
+
+        const container = document.getElementById('cat-detail-list');
+        if (!list.length) {
+            container.innerHTML = '<div style="text-align:center; padding: 24px; color: var(--text-light); font-size: 14px;">此類別目前沒有紀錄</div>';
+        } else {
+            container.innerHTML = list.map(tx => generateTxHTML(tx, false, false)).join('');
+        }
+    }
+
+    function renderRatioCategoryList(sortedCats, total, flowType) {
+        const listEl = document.getElementById('ratio-cat-list');
+        if (ledgerChartType !== 'pie' || !sortedCats.length || total <= 0) {
+            listEl.classList.remove('show');
+            listEl.innerHTML = '';
+            return;
+        }
+        const isInc = flowType === 'income';
+        listEl.classList.add('show');
+        listEl.innerHTML = sortedCats.map(([catName, amt]) => {
+            const catObj = getCategoryObj(catName, flowType);
+            const pct = ((amt / total) * 100).toFixed(1);
+            const signPrefix = isInc ? '+' : '-';
+            const amtColor = isInc ? (document.body.classList.contains('dark-mode') ? 'var(--accent)' : '#3a9ad9') : 'var(--expense)';
+            const safeCat = String(catName).replace(/'/g, "\\'");
+            return `<div class="ratio-cat-row" onclick="openCatDetailModal('${safeCat}', '${flowType}')">
+                <div class="ratio-cat-left">
+                    <div class="ratio-cat-emoji">${catObj.emoji}</div>
+                    <span class="ratio-cat-name">${catName}</span>
+                </div>
+                <div class="ratio-cat-right">
+                    <span class="ratio-cat-pct">${pct}%</span>
+                    <span class="ratio-cat-amt" style="color: ${amtColor};">${signPrefix}${amt.toLocaleString()}</span>
+                    <span class="ratio-cat-arrow">❯</span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
     function renderAccountGrid() {
         const currentAcc = document.getElementById('tx-single-acc').value || 'cash';
         const grid = document.getElementById('tx-single-acc-grid');
@@ -1438,7 +1559,7 @@
     }
 
     function editTx(id) {
-        resetAllSwipes(); closeDayTxDetailModal();
+        resetAllSwipes(); closeDayTxDetailModal(); closeCatDetailModal();
         const tx = db.transactions.find(t => t.id === id);
         if (!tx) return;
         editingTxId = id;
@@ -1456,7 +1577,18 @@
     }
     function delTx(id) { targetDeleteId = id; document.getElementById('custom-confirm').classList.add('show'); trackModal(true); }
     function closeConfirmModal() { document.getElementById('custom-confirm').classList.remove('show'); targetDeleteId = null; resetAllSwipes(); trackModal(false); }
-    function executeDeleteTx() { if (targetDeleteId !== null) { db.transactions = db.transactions.filter(t => t.id !== targetDeleteId); selectedPartialIds.delete(targetDeleteId); saveDB(); closeDayTxDetailModal(); renderApp(); updatePartialBarUI(); } closeConfirmModal(); }
+    function executeDeleteTx() {
+        if (targetDeleteId !== null) {
+            db.transactions = db.transactions.filter(t => t.id !== targetDeleteId);
+            selectedPartialIds.delete(targetDeleteId);
+            saveDB();
+            closeDayTxDetailModal();
+            renderApp();
+            renderCatDetailModalList();
+            updatePartialBarUI();
+        }
+        closeConfirmModal();
+    }
 
     function formatViewingDate() { document.getElementById('date-display').innerText = `${viewingDate.getFullYear()}/${String(viewingDate.getMonth()+1).padStart(2,'0')}/${String(viewingDate.getDate()).padStart(2,'0')}`; }
     function changeDate(offset) {
@@ -1569,9 +1701,11 @@
                 type: 'doughnut', data: { labels, datasets: [{ data: dataVals, backgroundColor: bgColors, borderWidth: 2, borderColor: isDark ? '#1e2832' : '#f4faff' }] },
                 options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: c => !sortedCats.length ? ' 0' : ` ${labels[c.dataIndex]}: $${dataVals[c.dataIndex].toLocaleString()} (${((dataVals[c.dataIndex]/total)*100).toFixed(1)}%)` } } } }
             });
+            renderRatioCategoryList(sortedCats, total, ledgerFlowType);
             return;
         }
 
+        renderRatioCategoryList([], 0, ledgerFlowType);
         centerLabel.classList.remove('show');
         const { startDate, endDate, daySpan } = rangeInfo, dateLabels = [], seriesData = [];
         const groupByMonth = (ledgerRangeDays === 365) || (ledgerRangeDays === 'all' && daySpan > 90);
