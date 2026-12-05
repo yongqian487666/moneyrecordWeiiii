@@ -73,17 +73,22 @@
         .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
 
-        .top-header { position: sticky; top: 0; z-index: 120; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: calc(14px + env(safe-area-inset-top)) 4px 10px 4px; background: linear-gradient(to bottom, var(--bg-top) 78%, rgba(246, 247, 248, 0)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .top-header { position: sticky; top: 0; z-index: 120; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; padding: calc(14px + env(safe-area-inset-top)) 4px 10px 4px; background: linear-gradient(to bottom, var(--bg-top) 78%, rgba(246, 247, 248, 0)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
         body.dark-mode .top-header { background: linear-gradient(to bottom, var(--bg-top) 78%, rgba(26, 42, 58, 0)); }
-        .greeting-wrapper { position: relative; display: flex; align-items: center; }
-        .greeting { font-size: 26px; font-weight: 900; color: var(--accent); letter-spacing: 3px; cursor: pointer; text-shadow: 0 2px 6px rgba(110, 193, 242, 0.25); }
+        .greeting-wrapper { position: relative; display: flex; align-items: center; flex-shrink: 0; }
+        .greeting { font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: 2px; cursor: pointer; text-shadow: 0 2px 6px rgba(110, 193, 242, 0.25); }
         .speech-bubble { position: absolute; top: 100%; left: 0; margin-top: 12px; background: var(--card-strong); border: 1.5px solid var(--card-border); color: var(--text-main); padding: 12px 18px; border-radius: 18px; font-size: 14px; font-weight: bold; box-shadow: 0 8px 25px rgba(100, 175, 225, 0.2); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); white-space: nowrap; z-index: 50; pointer-events: none; }
         .speech-bubble::before { content: ''; position: absolute; top: -8px; left: 20px; border-width: 0 8px 8px 8px; border-style: solid; border-color: transparent transparent var(--card-strong) transparent; }
         .speech-bubble.show { opacity: 1; visibility: visible; transform: translateY(0); }
 
-        .date-selector { display: flex; align-items: center; gap: 10px; background: var(--card-bg); border: 1.5px solid var(--card-border); padding: 6px 12px; border-radius: 999px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-        .date-btn { color: var(--accent); font-size: 18px; background: none; border: none; font-weight: bold; cursor: pointer; padding: 0 4px; }
-        .date-display { color: var(--text-main); font-size: 16px; font-weight: bold; cursor: pointer; letter-spacing: 0.8px; }
+        .header-calc-btn { width: 38px; height: 38px; border-radius: 999px; background: var(--card-bg); border: 1.5px solid var(--card-border); color: var(--accent); display: inline-flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: transform 0.15s, background-color 0.2s; flex-shrink: 0; }
+        .header-calc-btn:hover { background: var(--card-strong); }
+        .header-calc-btn:active { transform: scale(0.92); }
+        .header-calc-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .date-selector { display: flex; align-items: center; gap: 8px; background: var(--card-bg); border: 1.5px solid var(--card-border); padding: 6px 11px; border-radius: 999px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); flex-shrink: 0; }
+        .date-btn { color: var(--accent); font-size: 17px; background: none; border: none; font-weight: bold; cursor: pointer; padding: 0 3px; }
+        .date-display { color: var(--text-main); font-size: 15px; font-weight: bold; cursor: pointer; letter-spacing: 0.6px; }
 
         .dashboard { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 22px; padding: 20px; text-align: center; box-shadow: var(--card-shadow); margin-bottom: 15px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         .dashboard h2 { font-size: 17px; font-weight: bold; color: var(--text-light); margin-bottom: 6px; }
@@ -203,7 +208,6 @@
         .chart-toggle-btn:active { transform: scale(0.95); }
         .chart-toggle-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-        /* 查帳內嵌每日支出日曆 */
         .mini-cal-box { background: rgba(255, 255, 255, 0.62); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 12px; }
         body.dark-mode .mini-cal-box { background: rgba(0, 0, 0, 0.2); }
         .mini-cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 900; color: var(--text-main); }
@@ -266,6 +270,31 @@
         .modal.show .modal-content { transform: translateY(0); }
         .modal-body { max-height: calc(85dvh - 80px); overflow-y: auto; padding: 0 2px; }
         .modal-decor { position: absolute; top: -65px; left: 50%; transform: translateX(-50%); width: 190px; height: auto; pointer-events: none; z-index: 1001; }
+
+        /* iPhone 風格計算機視窗 */
+        .iphone-calc-modal { display: none !important; position: fixed; inset: 0; background-color: rgba(20, 32, 46, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1300; justify-content: center; align-items: center; padding: 20px; }
+        .iphone-calc-modal.show { display: flex !important; }
+        .iphone-calc-sheet { width: 100%; max-width: 340px; background: #f2f6fa; border: 1.5px solid var(--card-border); border-radius: 32px; padding: 18px 18px 22px 18px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28); transform: scale(0.94); opacity: 0; transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .iphone-calc-modal.show .iphone-calc-sheet { transform: scale(1); opacity: 1; }
+        body.dark-mode .iphone-calc-sheet { background: #161b22; border-color: #2e3844; }
+        .iphone-calc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 4px; }
+        .iphone-calc-expr { font-size: 13px; font-weight: bold; color: var(--text-light); min-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+        .iphone-calc-close { width: 28px; height: 28px; border-radius: 999px; border: none; background: rgba(123, 202, 245, 0.22); color: var(--text-main); font-size: 14px; font-weight: bold; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; }
+        body.dark-mode .iphone-calc-close { background: #2c2c2e; color: #f5f5f7; }
+        .iphone-calc-screen { text-align: right; font-size: 46px; font-weight: 300; color: var(--text-main); padding: 6px 8px 16px 8px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        body.dark-mode .iphone-calc-screen { color: #ffffff; }
+        .iphone-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+        .ip-btn { height: 60px; border-radius: 999px; border: none; font-size: 24px; font-weight: 500; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: transform 0.08s ease, filter 0.15s ease; }
+        .ip-btn:active { transform: scale(0.92); filter: brightness(0.92); }
+        .ip-btn.num { background: #ffffff; color: #1f2d3d; box-shadow: 0 2px 6px rgba(90, 140, 180, 0.12); }
+        body.dark-mode .ip-btn.num { background: #333336; color: #ffffff; box-shadow: none; }
+        .ip-btn.fn { background: #dce6f0; color: #1f2d3d; font-size: 20px; font-weight: 600; }
+        body.dark-mode .ip-btn.fn { background: #a5a5a5; color: #000000; }
+        .ip-btn.op { background: #6ec1f2; color: #ffffff; font-size: 26px; font-weight: 600; }
+        body.dark-mode .ip-btn.op { background: #ff9f0a; color: #ffffff; }
+        .ip-btn.op.active-op { background: #ffffff; color: #3a9ad9; box-shadow: 0 0 0 2px #6ec1f2; }
+        body.dark-mode .ip-btn.op.active-op { background: #ffffff; color: #ff9f0a; box-shadow: none; }
+        .ip-btn.zero { grid-column: span 2; justify-content: flex-start; padding-left: 24px; }
 
         .form-group { margin-bottom: 14px; position: relative; }
         .form-group label { display: block; font-size: 13px; margin-bottom: 8px; color: var(--text-light); font-weight: bold; }
@@ -405,6 +434,21 @@
             <div class="greeting" id="greeting-text" onclick="showGreetingBubble()">⛧☆</div>
             <div class="speech-bubble" id="greeting-bubble">希望瑋薇的錢錢都安全躺著！！</div>
         </div>
+        <button type="button" class="header-calc-btn" onclick="openIphoneCalc()" aria-label="計算機">
+            <svg viewBox="0 0 24 24">
+                <rect x="4" y="2" width="16" height="20" rx="2.5"/>
+                <line x1="8" y1="6.5" x2="16" y2="6.5"/>
+                <circle cx="8" cy="11" r="0.8" fill="currentColor"/>
+                <circle cx="12" cy="11" r="0.8" fill="currentColor"/>
+                <circle cx="16" cy="11" r="0.8" fill="currentColor"/>
+                <circle cx="8" cy="14.5" r="0.8" fill="currentColor"/>
+                <circle cx="12" cy="14.5" r="0.8" fill="currentColor"/>
+                <circle cx="16" cy="14.5" r="0.8" fill="currentColor"/>
+                <circle cx="8" cy="18" r="0.8" fill="currentColor"/>
+                <circle cx="12" cy="18" r="0.8" fill="currentColor"/>
+                <circle cx="16" cy="18" r="0.8" fill="currentColor"/>
+            </svg>
+        </button>
         <div class="date-selector">
             <button class="date-btn" onclick="changeDate(-1)">❮</button>
             <div class="date-display" id="date-display" onclick="openCalendar('main')">2026/12/05</div>
@@ -464,7 +508,6 @@
         </div>
 
         <div class="chart-card">
-            <!-- 每日支出日曆 -->
             <div class="mini-cal-box" id="ledger-daily-cal-box">
                 <div class="mini-cal-header">
                     <span id="mini-cal-title">2026年 12月 每日支出</span>
@@ -476,7 +519,6 @@
                 <div class="mini-cal-grid" id="mini-cal-grid"></div>
             </div>
 
-            <!-- 趨勢標題與切換列 -->
             <div class="chart-card-top">
                 <span class="chart-card-title" id="ledger-chart-title">本月消費趨勢</span>
                 <div class="chart-top-controls">
@@ -558,6 +600,42 @@
             <input type="file" id="import-file" accept=".json" style="display:none;" onchange="handleImport(event)">
         </div>
         <div class="settings-card"><span class="settings-title">深色模式</span><button onclick="toggleTheme()" id="theme-btn">切換</button></div>
+    </div>
+</div>
+
+<!-- iPhone 風格計算機彈窗 -->
+<div class="iphone-calc-modal" id="iphone-calc-modal" onclick="closeIphoneCalc()">
+    <div class="iphone-calc-sheet" onclick="event.stopPropagation()">
+        <div class="iphone-calc-top">
+            <div class="iphone-calc-expr" id="ip-calc-expr"></div>
+            <button type="button" class="iphone-calc-close" onclick="closeIphoneCalc()" aria-label="關閉計算機">✕</button>
+        </div>
+        <div class="iphone-calc-screen" id="ip-calc-screen">0</div>
+        <div class="iphone-calc-grid">
+            <button type="button" class="ip-btn fn" id="ip-btn-clear" onclick="ipCalcClear()">AC</button>
+            <button type="button" class="ip-btn fn" onclick="ipCalcSign()">+/-</button>
+            <button type="button" class="ip-btn fn" onclick="ipCalcPercent()">%</button>
+            <button type="button" class="ip-btn op" id="ip-op-div" onclick="ipCalcOp('÷')">÷</button>
+
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('7')">7</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('8')">8</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('9')">9</button>
+            <button type="button" class="ip-btn op" id="ip-op-mul" onclick="ipCalcOp('×')">×</button>
+
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('4')">4</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('5')">5</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('6')">6</button>
+            <button type="button" class="ip-btn op" id="ip-op-sub" onclick="ipCalcOp('-')">−</button>
+
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('1')">1</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('2')">2</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcNum('3')">3</button>
+            <button type="button" class="ip-btn op" id="ip-op-add" onclick="ipCalcOp('+')">+</button>
+
+            <button type="button" class="ip-btn num zero" onclick="ipCalcNum('0')">0</button>
+            <button type="button" class="ip-btn num" onclick="ipCalcDot()">.</button>
+            <button type="button" class="ip-btn op" onclick="ipCalcEquals()">=</button>
+        </div>
     </div>
 </div>
 
@@ -792,6 +870,175 @@
     let partialSelectMode = false;
     let partialSelectContext = null;
     let selectedPartialIds = new Set();
+
+    // iPhone 計算機狀態
+    let ipState = {
+        current: '0',
+        stored: null,
+        op: null,
+        lastOp: null,
+        lastOperand: null,
+        waitingForNew: false
+    };
+
+    function ipFormatDisplay(valStr) {
+        if (valStr === '錯誤') return '錯誤';
+        if (valStr.endsWith('.')) {
+            const intPart = valStr.slice(0, -1);
+            const sign = intPart.startsWith('-') ? '-' : '';
+            const cleanInt = intPart.replace('-', '') || '0';
+            return sign + Number(cleanInt).toLocaleString() + '.';
+        }
+        const parts = valStr.split('.');
+        const sign = parts[0].startsWith('-') ? '-' : '';
+        const cleanInt = parts[0].replace('-', '') || '0';
+        const fmtInt = sign + Number(cleanInt).toLocaleString();
+        if (parts.length > 1) return `${fmtInt}.${parts[1]}`;
+        return fmtInt;
+    }
+
+    function ipCompute(a, b, op) {
+        const na = Number(a), nb = Number(b);
+        if (!isFinite(na) || !isFinite(nb)) return '錯誤';
+        let res = 0;
+        if (op === '+') res = na + nb;
+        else if (op === '-') res = na - nb;
+        else if (op === '×') res = na * nb;
+        else if (op === '÷') {
+            if (nb === 0) return '錯誤';
+            res = na / nb;
+        }
+        if (!isFinite(res)) return '錯誤';
+        return String(Math.round(res * 1e10) / 1e10);
+    }
+
+    function ipUpdateUI() {
+        const screenEl = document.getElementById('ip-calc-screen');
+        const exprEl = document.getElementById('ip-calc-expr');
+        const clearBtn = document.getElementById('ip-btn-clear');
+
+        const rawLen = ipState.current.length;
+        screenEl.style.fontSize = rawLen > 11 ? '28px' : (rawLen > 8 ? '36px' : '46px');
+        screenEl.innerText = ipFormatDisplay(ipState.current);
+
+        if (ipState.stored !== null && ipState.op) {
+            exprEl.innerText = `${ipFormatDisplay(ipState.stored)} ${ipState.op}`;
+        } else {
+            exprEl.innerText = '';
+        }
+
+        const isReset = ipState.current === '0' && ipState.stored === null && !ipState.op;
+        clearBtn.innerText = isReset ? 'AC' : 'C';
+
+        document.querySelectorAll('.iphone-calc-grid .ip-btn.op').forEach(b => b.classList.remove('active-op'));
+        if (ipState.waitingForNew && ipState.op) {
+            const map = { '÷': 'ip-op-div', '×': 'ip-op-mul', '-': 'ip-op-sub', '+': 'ip-op-add' };
+            const activeBtn = document.getElementById(map[ipState.op]);
+            if (activeBtn) activeBtn.classList.add('active-op');
+        }
+    }
+
+    function openIphoneCalc() {
+        const mod = document.getElementById('iphone-calc-modal');
+        mod.classList.add('show');
+        trackModal(true);
+        ipUpdateUI();
+    }
+    function closeIphoneCalc() {
+        const mod = document.getElementById('iphone-calc-modal');
+        if (!mod.classList.contains('show')) return;
+        mod.classList.remove('show');
+        trackModal(false);
+    }
+    function ipCalcNum(d) {
+        if (ipState.current === '錯誤') {
+            ipState.current = d;
+            ipState.waitingForNew = false;
+            ipUpdateUI();
+            return;
+        }
+        if (ipState.waitingForNew) {
+            ipState.current = d;
+            ipState.waitingForNew = false;
+        } else {
+            if (ipState.current === '0') ipState.current = d;
+            else if (ipState.current.replace(/[^0-9]/g, '').length < 12) ipState.current += d;
+        }
+        ipUpdateUI();
+    }
+    function ipCalcDot() {
+        if (ipState.current === '錯誤') {
+            ipState.current = '0.';
+            ipState.waitingForNew = false;
+            ipUpdateUI();
+            return;
+        }
+        if (ipState.waitingForNew) {
+            ipState.current = '0.';
+            ipState.waitingForNew = false;
+        } else if (!ipState.current.includes('.')) {
+            ipState.current += '.';
+        }
+        ipUpdateUI();
+    }
+    function ipCalcClear() {
+        if (ipState.current === '0' || ipState.current === '錯誤') {
+            ipState.current = '0';
+            ipState.stored = null;
+            ipState.op = null;
+            ipState.lastOp = null;
+            ipState.lastOperand = null;
+            ipState.waitingForNew = false;
+        } else {
+            ipState.current = '0';
+            ipState.waitingForNew = false;
+        }
+        ipUpdateUI();
+    }
+    function ipCalcSign() {
+        if (ipState.current === '0' || ipState.current === '錯誤') return;
+        ipState.current = ipState.current.startsWith('-') ? ipState.current.slice(1) : '-' + ipState.current;
+        ipUpdateUI();
+    }
+    function ipCalcPercent() {
+        if (ipState.current === '錯誤') return;
+        const n = Number(ipState.current) / 100;
+        ipState.current = String(Math.round(n * 1e10) / 1e10);
+        ipUpdateUI();
+    }
+    function ipCalcOp(nextOp) {
+        if (ipState.current === '錯誤') return;
+        ipState.lastOp = null;
+        ipState.lastOperand = null;
+        if (ipState.stored !== null && ipState.op && !ipState.waitingForNew) {
+            const res = ipCompute(ipState.stored, ipState.current, ipState.op);
+            ipState.current = res;
+            ipState.stored = res === '錯誤' ? null : res;
+        } else if (ipState.stored === null) {
+            ipState.stored = ipState.current;
+        }
+        ipState.op = nextOp;
+        ipState.waitingForNew = true;
+        ipUpdateUI();
+    }
+    function ipCalcEquals() {
+        if (ipState.current === '錯誤') return;
+        if (ipState.op && ipState.stored !== null) {
+            const rhs = ipState.waitingForNew ? ipState.stored : ipState.current;
+            const res = ipCompute(ipState.stored, rhs, ipState.op);
+            ipState.lastOp = ipState.op;
+            ipState.lastOperand = rhs;
+            ipState.current = res;
+            ipState.stored = null;
+            ipState.op = null;
+            ipState.waitingForNew = true;
+        } else if (ipState.lastOp && ipState.lastOperand !== null) {
+            const res = ipCompute(ipState.current, ipState.lastOperand, ipState.lastOp);
+            ipState.current = res;
+            ipState.waitingForNew = true;
+        }
+        ipUpdateUI();
+    }
 
     function saveDB() { localStorage.setItem('pure_money_db', JSON.stringify(db)); }
     function toDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -1272,7 +1519,7 @@
         const y = viewingDate.getFullYear(), m = viewingDate.getMonth();
         const endDate = new Date(y, m, viewingDate.getDate(), 23, 59, 59, 999);
         const endStr = `${y}/${String(m + 1).padStart(2, '0')}/${String(viewingDate.getDate()).padStart(2, '0')}`;
-        let startDate, labelPrefix, rangeTitle;
+        let startDate, labelPrefix, rangeTitle, fixedDays = null;
         if (ledgerRangeDays === 'all') {
             const valid = db.transactions.filter(t => t.type !== 'adjust' && t.timestamp <= endDate.getTime());
             startDate = new Date(valid.length ? Math.min(...valid.map(t => t.timestamp)) : viewingDate); startDate.setHours(0, 0, 0, 0);
@@ -1282,11 +1529,13 @@
         } else if (ledgerRangeDays === 30) {
             startDate = new Date(y, m, 1, 0, 0, 0, 0); labelPrefix = '本月'; rangeTitle = `本月 · 截至 ${endStr}`;
         } else {
-            startDate = new Date(y, m, viewingDate.getDate() - ledgerRangeDays + 1, 0, 0, 0, 0);
-            labelPrefix = `${ledgerRangeDays}天`;
+            fixedDays = Number(ledgerRangeDays);
+            startDate = new Date(y, m, viewingDate.getDate() - fixedDays + 1, 0, 0, 0, 0);
+            labelPrefix = fixedDays === 15 ? '半月' : `${fixedDays}天`;
             rangeTitle = `${String(startDate.getMonth()+1).padStart(2,'0')}/${String(startDate.getDate()).padStart(2,'0')} - ${String(endDate.getMonth()+1).padStart(2,'0')}/${String(endDate.getDate()).padStart(2,'0')}`;
         }
-        return { startDate, endDate, startMs: startDate.getTime(), endMs: endDate.getTime(), labelPrefix, rangeTitle };
+        const computedDays = fixedDays || Math.max(1, Math.floor((endDate - startDate) / 86400000) + 1);
+        return { startDate, endDate, startMs: startDate.getTime(), endMs: endDate.getTime(), labelPrefix, rangeTitle, daySpan: computedDays };
     }
 
     function updateLedgerChart(flowTx, rangeInfo) {
@@ -1324,8 +1573,7 @@
         }
 
         centerLabel.classList.remove('show');
-        const { startDate, endDate } = rangeInfo, dateLabels = [], seriesData = [];
-        const daySpan = Math.max(1, Math.round((endDate - startDate) / 86400000) + 1);
+        const { startDate, endDate, daySpan } = rangeInfo, dateLabels = [], seriesData = [];
         const groupByMonth = (ledgerRangeDays === 365) || (ledgerRangeDays === 'all' && daySpan > 90);
         if (ledgerRangeDays === 365) {
             const maxMonth = endDate.getMonth() + 1;
@@ -1499,8 +1747,7 @@
         document.getElementById('ledger-month-income').innerText = `+ ${totInc.toLocaleString()}`;
         document.getElementById('ledger-month-expense').innerText = `- ${totExp.toLocaleString()}`;
 
-        const daySpan = Math.max(1, Math.round((rangeInfo.endDate - rangeInfo.startDate) / 86400000) + 1);
-        const dailyAvgExp = Math.round(totExp / daySpan);
+        const dailyAvgExp = Math.round(totExp / Math.max(1, rangeInfo.daySpan));
         document.getElementById('ledger-count-avg').innerText = `共 ${rangeTx.length} 筆 | 日均 $${dailyAvgExp.toLocaleString()}`;
 
         const netVal = totInc - totExp;
