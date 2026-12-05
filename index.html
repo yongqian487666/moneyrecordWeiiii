@@ -86,13 +86,12 @@
 
         .dashboard { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 22px; padding: 20px; text-align: center; box-shadow: var(--card-shadow); margin-bottom: 15px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         .dashboard h2 { font-size: 17px; font-weight: bold; color: var(--text-light); margin-bottom: 6px; }
-        .balance-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 12px; }
-        #total-balance-display { font-size: 38px; font-weight: 900; color: var(--accent); letter-spacing: 1px; line-height: 1.15; }
-        .eye-toggle-btn { width: 36px; height: 36px; border-radius: 999px; border: 1.5px solid var(--card-border); background: rgba(255, 255, 255, 0.7); color: var(--text-light); display: inline-flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; flex-shrink: 0; }
-        body.dark-mode .eye-toggle-btn { background: rgba(0, 0, 0, 0.25); }
-        .eye-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .eye-toggle-btn:active { transform: scale(0.92); }
-        .eye-toggle-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .balance-center-wrap { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 12px; min-height: 44px; }
+        #total-balance-display { font-size: 38px; font-weight: 900; color: var(--accent); letter-spacing: 1px; line-height: 1.15; text-align: center; }
+        .eye-toggle-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; padding: 6px; color: var(--text-light); display: inline-flex; justify-content: center; align-items: center; cursor: pointer; transition: color 0.2s, transform 0.15s; }
+        .eye-toggle-btn:hover { color: var(--accent); }
+        .eye-toggle-btn:active { transform: translateY(-50%) scale(0.9); }
+        .eye-toggle-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
         .chart-container { position: relative; height: 220px; width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 8px; }
         .pie-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; text-align: left; padding: 12px 14px; background: rgba(255, 255, 255, 0.55); border-radius: 14px; border: 1px solid var(--card-border); }
@@ -145,7 +144,7 @@
         .tx-item-wrapper.select-mode .tx-item { cursor: pointer; }
         .tx-item-wrapper.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(110, 193, 242, 0.35); }
         .tx-item-wrapper.selected .tx-item { background-color: rgba(110, 193, 242, 0.16); }
-        .select-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-color); display: none; justify-content: center; align-items: center; flex-shrink: 0; font-size: 12px; font-weight: bold; color: #fff; background: transparent; transition: 0.15s; }
+        .select-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--accent); display: none; justify-content: center; align-items: center; flex-shrink: 0; font-size: 13px; font-weight: bold; color: #fff; background: transparent; cursor: pointer; transition: 0.15s; }
         .tx-item-wrapper.select-mode .select-check { display: inline-flex; }
         .tx-item-wrapper.selected .select-check { background: var(--accent); border-color: var(--accent); }
 
@@ -156,12 +155,13 @@
         .tx-btn-del { background-color: #ff7b89; }
         .tx-item { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; background-color: var(--tx-bg); border-radius: 14px; padding: 15px; display: flex; justify-content: space-between; align-items: center; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.15s ease; }
         .tx-item.swiped { transform: translateX(-130px); }
-        .tx-left-group { display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .tx-left-group { display: flex; align-items: center; gap: 12px; }
+        .tx-item:not(.select-mode) .tx-left-group { pointer-events: none; }
         .tx-cat-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; background: rgba(110, 193, 242, 0.2); color: var(--accent); font-size: 19px; }
         .type-expense .tx-cat-icon { background: rgba(255, 123, 137, 0.16); color: var(--expense); }
         .type-transfer .tx-cat-icon { background: rgba(160, 160, 160, 0.18); color: var(--transfer); }
         .tx-cat-icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .tx-left { display: flex; flex-direction: column; text-align: left; pointer-events: none; justify-content: center; }
+        .tx-left { display: flex; flex-direction: column; text-align: left; justify-content: center; }
         .tx-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; line-height: 1.2; color: var(--text-main); }
         .tx-meta { font-size: 13px; color: var(--text-light); }
         .tx-right { font-size: 18px; font-weight: bold; text-align: right; pointer-events: none; display: flex; align-items: center; }
@@ -183,7 +183,7 @@
 
         .ledger-summary { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
         .ledger-summary-item { flex: 1; background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 14px 12px; text-align: center; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; justify-content: center; }
-        .ledger-summary-item .label { display: block; font-size: 13px; font-weight: bold; color: var(--text-light); margin-bottom: 6px; }
+        .ledger-summary-item .label { display: block; font-size: 14px; font-weight: 900; color: var(--text-main); margin-bottom: 6px; }
         .ledger-summary-item .amount { font-size: 23px; font-weight: 900; }
         .ledger-summary-item .amount.income { color: #3a9ad9; }
         body.dark-mode .ledger-summary-item .amount.income { color: var(--accent); }
@@ -324,16 +324,28 @@
         .history-record-time { font-size: 12px; color: var(--text-light); margin-bottom: 5px; font-weight: bold; }
         .history-record-detail { font-size: 14px; font-weight: bold; color: var(--text-main); line-height: 1.5; }
 
-        .prompt-content { position: relative; background: #f4faff; border: 1.5px solid var(--card-border); width: 85%; max-width: 330px; border-radius: 20px; padding: 25px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.9); opacity: 0; transition: all 0.3s; }
+        .prompt-content { position: relative; background: #f4faff; border: 1.5px solid var(--card-border); width: 88%; max-width: 350px; border-radius: 20px; padding: 24px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.9); opacity: 0; transition: all 0.3s; }
         body.dark-mode .prompt-content { background: var(--card-bg); }
         .custom-prompt.show .prompt-content { transform: scale(1); opacity: 1; }
         .prompt-content h3 { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: var(--text-main); }
         .prompt-close-x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid var(--border-color); background: rgba(255,255,255,0.75); color: var(--text-main); font-size: 16px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; }
         body.dark-mode .prompt-close-x { background: rgba(0,0,0,0.25); }
-        .partial-result-box { background: rgba(255,255,255,0.72); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
-        body.dark-mode .partial-result-box { background: rgba(0,0,0,0.2); }
-        .partial-result-main { font-size: 28px; font-weight: 900; color: var(--accent); margin: 6px 0; }
-        .partial-result-sub { font-size: 13px; color: var(--text-light); line-height: 1.5; }
+        .partial-result-box { background: rgba(255,255,255,0.78); border: 1.5px solid var(--border-color); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+        body.dark-mode .partial-result-box { background: rgba(0,0,0,0.22); }
+        .partial-result-main { font-size: 30px; font-weight: 900; margin: 6px 0 10px 0; }
+        .partial-result-main.neg { color: var(--expense); }
+        .partial-result-main.pos { color: #3a9ad9; }
+        body.dark-mode .partial-result-main.pos { color: var(--accent); }
+        .partial-result-main.zero { color: var(--text-light); }
+        .partial-result-sub { font-size: 14px; font-weight: bold; color: var(--text-main); line-height: 1.55; }
+        .partial-result-notes { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color); text-align: left; max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .partial-note-row { font-size: 15px; font-weight: bold; color: var(--text-main); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .partial-note-label { word-break: break-word; }
+        .partial-note-amt { white-space: nowrap; font-weight: 900; }
+        .partial-note-amt.exp { color: var(--expense); }
+        .partial-note-amt.inc { color: #3a9ad9; }
+        body.dark-mode .partial-note-amt.inc { color: var(--accent); }
+        .partial-note-amt.tr { color: var(--transfer); }
 
         .prompt-actions { display: flex; gap: 10px; }
         .prompt-actions button { flex: 1; padding: 12px; border-radius: 12px; font-weight: bold; font-size: 15px; cursor: pointer; border: none; }
@@ -394,7 +406,7 @@
     <div class="page active" id="page-home">
         <div class="dashboard">
             <h2>淨累積資產 TWD</h2>
-            <div class="balance-row">
+            <div class="balance-center-wrap">
                 <div id="total-balance-display">*****</div>
                 <button type="button" class="eye-toggle-btn" id="balance-eye-btn" onclick="toggleBalanceVisibility()" aria-label="切換顯示總資產">
                     <svg id="balance-eye-icon" viewBox="0 0 24 24">
@@ -567,8 +579,9 @@
         <h3>部分加總結果</h3>
         <div class="partial-result-box">
             <div class="partial-result-sub" id="partial-result-count">共選取 0 筆紀錄</div>
-            <div class="partial-result-main" id="partial-result-total">$ 0</div>
+            <div class="partial-result-main zero" id="partial-result-total">$ 0</div>
             <div class="partial-result-sub" id="partial-result-breakdown"></div>
+            <div class="partial-result-notes" id="partial-result-notes"></div>
         </div>
         <button class="btn-submit" onclick="closePartialResultModal()" style="width:100%; border-radius: 12px; padding: 12px;">完成並關閉</button>
     </div>
@@ -797,6 +810,12 @@
         renderTotalBalanceDisplay();
     }
 
+    function getSignedTxAmount(tx) {
+        if (tx.type === 'expense') return -Math.abs(Number(tx.amount) || 0);
+        if (tx.type === 'income') return Math.abs(Number(tx.amount) || 0);
+        return Math.abs(Number(tx.amount) || 0);
+    }
+
     function updatePartialBarUI() {
         const bar = document.getElementById('partial-bar');
         const info = document.getElementById('partial-bar-info');
@@ -811,12 +830,14 @@
             return;
         }
         bar.classList.add('show');
-        let sum = 0;
+        let signedSum = 0;
         selectedPartialIds.forEach(id => {
             const tx = db.transactions.find(t => t.id === id);
-            if (tx) sum += tx.amount;
+            if (tx) signedSum += getSignedTxAmount(tx);
         });
-        info.innerHTML = `已選 ${selectedPartialIds.size} 筆<br><span style="color: var(--accent);">目前合計 $${sum.toLocaleString()}</span>`;
+        const signStr = signedSum > 0 ? `+ $${signedSum.toLocaleString()}` : (signedSum < 0 ? `- $${Math.abs(signedSum).toLocaleString()}` : '$ 0');
+        const sumColor = signedSum > 0 ? '#3a9ad9' : (signedSum < 0 ? 'var(--expense)' : 'var(--text-main)');
+        info.innerHTML = `已選 ${selectedPartialIds.size} 筆<br><span style="color: ${sumColor}; font-weight: 900;">目前合計 ${signStr}</span>`;
     }
 
     function togglePartialSelectMode(context) {
@@ -841,13 +862,19 @@
         renderApp();
     }
 
-    function handleTxItemClick(id) {
+    function handleTxItemClick(id, e) {
+        if (e) e.stopPropagation();
         if (!partialSelectMode) return;
         if (selectedPartialIds.has(id)) selectedPartialIds.delete(id);
         else selectedPartialIds.add(id);
 
+        const isChecked = selectedPartialIds.has(id);
         const wrap = document.getElementById(`tx-wrapper-${id}`);
-        if (wrap) wrap.classList.toggle('selected', selectedPartialIds.has(id));
+        if (wrap) {
+            wrap.classList.toggle('selected', isChecked);
+            const chk = wrap.querySelector('.select-check');
+            if (chk) chk.innerText = isChecked ? '✓' : '';
+        }
         updatePartialBarUI();
     }
 
@@ -856,24 +883,44 @@
             showAlert('請先點選至少一筆紀錄喔！');
             return;
         }
-        let totalAll = 0, incSum = 0, expSum = 0, trSum = 0, count = 0;
+        let signedTotal = 0, incSum = 0, expSum = 0, trSum = 0, count = 0;
+        const rowsHtml = [];
+
         selectedPartialIds.forEach(id => {
             const tx = db.transactions.find(t => t.id === id);
             if (!tx) return;
             count++;
-            totalAll += tx.amount;
+            signedTotal += getSignedTxAmount(tx);
             if (tx.type === 'income') incSum += tx.amount;
             else if (tx.type === 'expense') expSum += tx.amount;
             else if (tx.type === 'transfer') trSum += tx.amount;
+
+            const labelText = tx.note ? `${tx.category || '其他'}・${tx.note}` : (tx.type === 'transfer' ? '轉帳' : (tx.category || '其他'));
+            let amtDisplay = `$${tx.amount.toLocaleString()}`, amtCls = 'tr';
+            if (tx.type === 'expense') { amtDisplay = `-$${tx.amount.toLocaleString()}`; amtCls = 'exp'; }
+            else if (tx.type === 'income') { amtDisplay = `+$${tx.amount.toLocaleString()}`; amtCls = 'inc'; }
+            rowsHtml.push(`<div class="partial-note-row"><span class="partial-note-label">${labelText}</span><span class="partial-note-amt ${amtCls}">${amtDisplay}</span></div>`);
         });
 
         document.getElementById('partial-result-count').innerText = `共選取 ${count} 筆紀錄`;
-        document.getElementById('partial-result-total').innerText = `$ ${totalAll.toLocaleString()}`;
+        const totEl = document.getElementById('partial-result-total');
+        if (signedTotal < 0) {
+            totEl.className = 'partial-result-main neg';
+            totEl.innerText = `- $${Math.abs(signedTotal).toLocaleString()}`;
+        } else if (signedTotal > 0) {
+            totEl.className = 'partial-result-main pos';
+            totEl.innerText = `+ $${signedTotal.toLocaleString()}`;
+        } else {
+            totEl.className = 'partial-result-main zero';
+            totEl.innerText = '$ 0';
+        }
+
         const parts = [];
-        if (expSum > 0) parts.push(`支出 $${expSum.toLocaleString()}`);
-        if (incSum > 0) parts.push(`收入 $${incSum.toLocaleString()}`);
+        if (expSum > 0) parts.push(`支出 -$${expSum.toLocaleString()}`);
+        if (incSum > 0) parts.push(`收入 +$${incSum.toLocaleString()}`);
         if (trSum > 0) parts.push(`轉帳 $${trSum.toLocaleString()}`);
         document.getElementById('partial-result-breakdown').innerText = parts.length ? parts.join(' · ') : '';
+        document.getElementById('partial-result-notes').innerHTML = rowsHtml.join('');
 
         document.getElementById('partial-result-modal').classList.add('show');
         trackModal(true);
@@ -1249,9 +1296,10 @@
         const isSelMode = allowSelect && partialSelectMode;
         const isChecked = isSelMode && selectedPartialIds.has(tx.id);
         const wrapCls = `tx-item-wrapper${isSelMode ? ' select-mode' : ''}${isChecked ? ' selected' : ''}`;
-        const clickAttr = isSelMode ? `onclick="handleTxItemClick(${tx.id})"` : '';
+        const itemClickAttr = isSelMode ? `onclick="handleTxItemClick(${tx.id}, event)"` : '';
+        const checkClickAttr = isSelMode ? `onclick="handleTxItemClick(${tx.id}, event)"` : '';
 
-        return `<div class="${wrapCls}" id="tx-wrapper-${tx.id}"><div class="tx-actions"><div class="tx-btn tx-btn-edit" onclick="editTx(${tx.id})">編輯</div><div class="tx-btn tx-btn-del" onclick="delTx(${tx.id})">刪除</div></div><div class="tx-item type-${tx.type}" id="tx-item-${tx.id}" ${clickAttr} ontouchstart="swStart(event)" ontouchmove="swMove(event)" ontouchend="swEnd(event)"><div class="tx-left-group"><span class="select-check">${isChecked ? '✓' : ''}</span><div class="tx-cat-icon">${iconHtml}</div><div class="tx-left"><div class="tx-title">${titleText}</div><div class="tx-meta">${notePart}${accText}</div></div></div><div class="tx-right">${amountText}</div></div></div>`;
+        return `<div class="${wrapCls}" id="tx-wrapper-${tx.id}"><div class="tx-actions"><div class="tx-btn tx-btn-edit" onclick="editTx(${tx.id})">編輯</div><div class="tx-btn tx-btn-del" onclick="delTx(${tx.id})">刪除</div></div><div class="tx-item type-${tx.type}" id="tx-item-${tx.id}" ${itemClickAttr} ontouchstart="swStart(event)" ontouchmove="swMove(event)" ontouchend="swEnd(event)"><div class="tx-left-group"><span class="select-check" ${checkClickAttr}>${isChecked ? '✓' : ''}</span><div class="tx-cat-icon">${iconHtml}</div><div class="tx-left"><div class="tx-title">${titleText}</div><div class="tx-meta">${notePart}${accText}</div></div></div><div class="tx-right">${amountText}</div></div></div>`;
     }
 
     function applyFilterAndSort(txList, filterId, sortId, kw = '') {
