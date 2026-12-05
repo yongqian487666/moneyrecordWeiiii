@@ -15,8 +15,8 @@
     <style>
         :root {
             --bg-top: #f6f7f8; --bg-bottom: #f4f6f8;
-            --card-bg: rgba(236, 247, 255, 0.88);
-            --card-strong: rgba(216, 239, 255, 0.92);
+            --card-bg: rgba(236, 247, 255, 0.9);
+            --card-strong: rgba(216, 239, 255, 0.95);
             --tx-bg: #f7fcff;
             --card-border: rgba(123, 202, 245, 0.38);
             --card-shadow: 0 4px 14px rgba(100, 175, 225, 0.12);
@@ -31,7 +31,7 @@
         body.dark-mode {
             --bg-top: #1a2a3a; --bg-bottom: #121a20;
             --card-bg: rgba(30, 42, 54, 0.94);
-            --card-strong: rgba(38, 54, 70, 0.95);
+            --card-strong: rgba(38, 54, 70, 0.96);
             --tx-bg: #202c38;
             --card-border: rgba(91, 155, 213, 0.25);
             --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
@@ -42,10 +42,10 @@
             --calc-num-bg: #26323e; --calc-num-border: #3d4d5c;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Helvetica Neue', Arial, '微軟正黑體', sans-serif; user-select: none; }
-        html, body, .modal-body, #adjust-history-list, #cat-detail-list, .custom-options { -ms-overflow-style: none; scrollbar-width: none; }
-        html::-webkit-scrollbar, body::-webkit-scrollbar, .modal-body::-webkit-scrollbar, #adjust-history-list::-webkit-scrollbar, #cat-detail-list::-webkit-scrollbar, .custom-options::-webkit-scrollbar { display: none; }
+        html, body, .modal-body, #adjust-history-list, #cat-detail-list, #day-tx-detail-list, .custom-options { -ms-overflow-style: none; scrollbar-width: none; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar, .modal-body::-webkit-scrollbar, #adjust-history-list::-webkit-scrollbar, #cat-detail-list::-webkit-scrollbar, #day-tx-detail-list::-webkit-scrollbar, .custom-options::-webkit-scrollbar { display: none; }
         html { background-color: var(--bg-top); overscroll-behavior-y: none; }
-        body { background: linear-gradient(135deg, var(--bg-top), var(--bg-bottom)); color: var(--text-main); min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overscroll-behavior-y: none; transition: background 0.3s ease; }
+        body { background: linear-gradient(135deg, var(--bg-top), var(--bg-bottom)); color: var(--text-main); min-height: 100vh; min-height: 100dvh; overflow-x: clip; overscroll-behavior-y: none; transition: background 0.3s ease; }
 
         .snowflakes { position: fixed; top: -10vh; left: 0; width: 100vw; height: 110vh; pointer-events: none; z-index: 1; overflow: hidden; }
         .snowflake { position: absolute; top: -10vh; color: rgba(123, 202, 245, 0.45); font-family: Arial, sans-serif; animation-name: snowflakes-fall, snowflakes-shake; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; }
@@ -68,12 +68,13 @@
         .bg-decor { position: absolute; bottom: 85px; right: 0; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; pointer-events: none; opacity: 1; }
         body.dark-mode .bg-decor { opacity: 0.25; mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg) contrast(1.2); }
 
-        .app-container { max-width: 480px; margin: 0 auto; padding: 20px; padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(115px + env(safe-area-inset-bottom)); position: relative; z-index: 2; }
+        .app-container { max-width: 480px; margin: 0 auto; padding: 0 20px calc(115px + env(safe-area-inset-bottom)) 20px; position: relative; z-index: 2; }
         .page { display: none; animation: fadeIn 0.3s ease-out; min-height: calc(100dvh - 150px); }
         .page.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
 
-        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 5px 0; }
+        .top-header { position: sticky; top: 0; z-index: 120; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: calc(14px + env(safe-area-inset-top)) 4px 10px 4px; background: linear-gradient(to bottom, var(--bg-top) 78%, rgba(246, 247, 248, 0)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        body.dark-mode .top-header { background: linear-gradient(to bottom, var(--bg-top) 78%, rgba(26, 42, 58, 0)); }
         .greeting-wrapper { position: relative; display: flex; align-items: center; }
         .greeting { font-size: 26px; font-weight: 900; color: var(--accent); letter-spacing: 3px; cursor: pointer; text-shadow: 0 2px 6px rgba(110, 193, 242, 0.25); }
         .speech-bubble { position: absolute; top: 100%; left: 0; margin-top: 12px; background: var(--card-strong); border: 1.5px solid var(--card-border); color: var(--text-main); padding: 12px 18px; border-radius: 18px; font-size: 14px; font-weight: bold; box-shadow: 0 8px 25px rgba(100, 175, 225, 0.2); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); white-space: nowrap; z-index: 50; pointer-events: none; }
@@ -108,7 +109,8 @@
         .daily-summary-total.zero { color: var(--text-light); }
 
         .details-controls-card { position: relative; z-index: 20; background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 18px; padding: 12px; margin-bottom: 14px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 10px; }
-        .details-controls-card .time-range-btns { margin-bottom: 0; }
+        .details-controls-card .time-range-btns { margin-bottom: 0; flex-wrap: nowrap; }
+        .details-controls-card .time-btn { padding: 7px 2px; font-size: 11.5px; }
         .detail-filter-btns { display: flex; gap: 6px; }
         .detail-filter-btn { flex: 1; padding: 6px 4px; font-size: 12.5px; font-weight: bold; border-radius: 10px; border: 1.5px solid var(--card-border); background: rgba(255, 255, 255, 0.65); color: var(--text-light); cursor: pointer; transition: 0.2s; }
         body.dark-mode .detail-filter-btn { background: rgba(0, 0, 0, 0.2); }
@@ -121,7 +123,7 @@
         .partial-sum-btn.active { background: var(--accent); color: #ffffff; }
         .partial-sum-btn:active { transform: scale(0.96); }
 
-        .partial-bar { display: none; position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 440px; background: var(--card-strong); border: 1.5px solid var(--accent); border-radius: 18px; padding: 11px 14px; box-shadow: 0 8px 24px rgba(40, 110, 160, 0.22); z-index: 95; justify-content: space-between; align-items: center; gap: 10px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .partial-bar { display: none; position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 440px; background: var(--card-strong); border: 1.5px solid var(--accent); border-radius: 18px; padding: 11px 14px; box-shadow: 0 8px 24px rgba(40, 110, 160, 0.22); z-index: 150; justify-content: space-between; align-items: center; gap: 10px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
         .partial-bar.show { display: flex; }
         .partial-bar-info { font-size: 13.5px; font-weight: bold; color: var(--text-main); line-height: 1.35; }
         .partial-bar-actions { display: flex; align-items: center; gap: 8px; }
@@ -138,15 +140,15 @@
         .day-group-exp { color: var(--expense); }
         .day-group-tr { color: var(--transfer); }
 
-        .tx-list { display: flex; flex-direction: column; gap: 12px; overflow: hidden; max-height: 0; transition: max-height 0.4s cubic-bezier(0, 1, 0, 1); margin-top: 10px; }
-        .tx-list.expanded { max-height: 8000px; transition: max-height 0.5s ease-in-out; }
+        .tx-list { display: flex; flex-direction: column; gap: 12px; }
         .tx-item-wrapper { position: relative; overflow: hidden; border-radius: 16px; box-shadow: var(--card-shadow); background-color: var(--tx-bg); border: 1.5px solid var(--card-border); height: 76px; flex-shrink: 0; }
         .tx-item-wrapper.select-mode .tx-item { cursor: pointer; }
         .tx-item-wrapper.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(110, 193, 242, 0.35); }
         .tx-item-wrapper.selected .tx-item { background-color: rgba(110, 193, 242, 0.16); }
-        .select-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--accent); display: none; justify-content: center; align-items: center; flex-shrink: 0; font-size: 13px; font-weight: bold; color: #fff; background: transparent; cursor: pointer; transition: 0.15s; }
+
+        .select-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--accent); display: none; justify-content: center; align-items: center; flex-shrink: 0; font-size: 13px; font-weight: bold; color: #ffffff; background-color: transparent; cursor: pointer; transition: all 0.15s ease; }
         .tx-item-wrapper.select-mode .select-check { display: inline-flex; }
-        .tx-item-wrapper.selected .select-check { background: var(--accent); border-color: var(--accent); }
+        .tx-item-wrapper.select-mode.selected .select-check { background-color: var(--accent); border-color: var(--accent); color: #ffffff; }
 
         .tx-actions { position: absolute; top: 0; bottom: 0; right: 0; display: flex; z-index: 1; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
         .tx-item-wrapper:not(.select-mode).swiped-wrap .tx-actions, .tx-item-wrapper:not(.select-mode):has(.tx-item.swiped) .tx-actions { opacity: 1; pointer-events: auto; }
@@ -156,7 +158,6 @@
         .tx-item { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; background-color: var(--tx-bg); border-radius: 14px; padding: 15px; display: flex; justify-content: space-between; align-items: center; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.15s ease; }
         .tx-item.swiped { transform: translateX(-130px); }
         .tx-left-group { display: flex; align-items: center; gap: 12px; }
-        .tx-item:not(.select-mode) .tx-left-group { pointer-events: none; }
         .tx-cat-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; background: rgba(110, 193, 242, 0.2); color: var(--accent); font-size: 19px; }
         .type-expense .tx-cat-icon { background: rgba(255, 123, 137, 0.16); color: var(--expense); }
         .type-transfer .tx-cat-icon { background: rgba(160, 160, 160, 0.18); color: var(--transfer); }
@@ -170,39 +171,22 @@
         body.dark-mode .type-income .tx-right { color: var(--accent); }
         .type-transfer .tx-right { color: var(--transfer); }
 
-        .cat-summary-card { background: var(--tx-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--card-shadow); cursor: pointer; transition: transform 0.15s ease; flex-shrink: 0; }
-        .cat-summary-card:active { transform: scale(0.98); }
-        .cat-summary-left { display: flex; align-items: center; gap: 12px; }
-        .cat-summary-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; justify-content: center; align-items: center; color: white; flex-shrink: 0; font-size: 18px; }
-        .cat-summary-name { font-size: 15px; font-weight: bold; color: var(--text-main); margin-bottom: 2px; }
-        .cat-summary-pct { font-size: 12.5px; color: var(--text-light); font-weight: bold; }
-        .cat-summary-right { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 900; color: var(--expense); }
-        .cat-summary-right.income { color: #3a9ad9; }
-        body.dark-mode .cat-summary-right.income { color: var(--accent); }
-        .cat-summary-arrow { color: var(--text-light); font-size: 13px; }
+        .ledger-range-top-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 8px; margin-bottom: 14px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .ledger-range-top-card .time-range-btns { margin-bottom: 0; }
 
-        .ledger-summary { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+        .ledger-summary { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
         .ledger-summary-item { flex: 1; background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 14px 12px; text-align: center; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; justify-content: center; }
         .ledger-summary-item .label { display: block; font-size: 14px; font-weight: 900; color: var(--text-main); margin-bottom: 6px; }
-        .ledger-summary-item .amount { font-size: 23px; font-weight: 900; }
-        .ledger-summary-item .amount.income { color: #3a9ad9; }
-        body.dark-mode .ledger-summary-item .amount.income { color: var(--accent); }
-        .ledger-summary-item .amount.expense { color: var(--expense); }
-        .ledger-combined-line { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: bold; padding: 3px 2px; }
+        .ledger-summary-item .amount { font-size: 24px; font-weight: 900; }
+        .ledger-combined-line { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: bold; padding: 2px 2px; }
         .ledger-combined-val.expense { color: var(--expense); font-size: 16px; font-weight: 900; }
         .ledger-combined-val.income { color: #3a9ad9; font-size: 16px; font-weight: 900; }
         body.dark-mode .ledger-combined-val.income { color: var(--accent); }
+        .ledger-meta-stat { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--card-border); font-size: 12.5px; font-weight: bold; color: var(--text-light); text-align: center; }
 
-        .ledger-filter-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; padding: 5px 0; border-bottom: 1.5px solid var(--card-border); }
-        .ledger-filter-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
-        .ledger-filter-title { font-weight: bold; font-size: 15px; color: var(--text-main); white-space: nowrap; }
-        .search-input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--card-border); border-radius: 12px; background: var(--tx-bg); color: var(--text-main); font-size: 14px; outline: none; transition: 0.2s; }
-        .search-input:focus { border-color: var(--accent); }
-        .ledger-filter-controls { display: flex; gap: 8px; align-items: center; }
-
-        .chart-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .chart-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 20px; padding: 18px; margin-bottom: 20px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         .chart-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-        .chart-card-title { font-size: 16px; font-weight: bold; color: var(--text-main); white-space: nowrap; }
+        .chart-card-title { font-size: 16px; font-weight: 900; color: var(--text-main); white-space: nowrap; }
         .chart-top-controls { display: flex; align-items: center; gap: 6px; }
         .flow-toggle-group { display: flex; background: rgba(123, 202, 245, 0.22); border-radius: 10px; overflow: hidden; }
         .flow-btn { padding: 5px 10px; font-size: 12px; font-weight: bold; border: none; background: transparent; color: var(--text-light); cursor: pointer; transition: 0.2s; }
@@ -212,6 +196,22 @@
         body.dark-mode .chart-toggle-btn { color: var(--accent); }
         .chart-toggle-btn:active { transform: scale(0.95); }
         .chart-toggle-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* 查帳內嵌每日支出日曆 */
+        .mini-cal-box { background: rgba(255, 255, 255, 0.62); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 12px; margin-bottom: 14px; }
+        body.dark-mode .mini-cal-box { background: rgba(0, 0, 0, 0.2); }
+        .mini-cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 900; color: var(--text-main); }
+        .mini-cal-nav { display: flex; align-items: center; gap: 6px; }
+        .mini-cal-nav button { background: var(--card-strong); border: 1px solid var(--card-border); color: var(--accent); border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+        .mini-cal-dow { font-size: 11px; font-weight: bold; color: var(--text-light); padding-bottom: 4px; }
+        .mini-cal-cell { min-height: 44px; border-radius: 10px; border: 1px solid transparent; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 4px 2px; cursor: pointer; transition: 0.15s; }
+        .mini-cal-cell.empty { cursor: default; pointer-events: none; }
+        .mini-cal-cell.has-exp { background: rgba(255, 123, 137, 0.12); border-color: rgba(255, 123, 137, 0.35); }
+        .mini-cal-cell.is-cutoff { border-color: var(--accent); font-weight: 900; }
+        .mini-cal-cell:active { transform: scale(0.95); }
+        .mini-cal-day-num { font-size: 12px; font-weight: bold; color: var(--text-main); line-height: 1.2; }
+        .mini-cal-exp-amt { font-size: 10px; font-weight: 900; color: var(--expense); margin-top: 2px; word-break: break-all; line-height: 1.1; }
 
         .time-range-btns { display: flex; background: rgba(123, 202, 245, 0.22); border-radius: 10px; overflow: hidden; margin-bottom: 15px; }
         .time-btn { flex: 1; padding: 7px 4px; font-size: 12px; border: none; background: transparent; color: var(--text-light); cursor: pointer; transition: 0.2s; font-weight: bold; text-align: center; }
@@ -397,7 +397,7 @@
         </div>
         <div class="date-selector">
             <button class="date-btn" onclick="changeDate(-1)">❮</button>
-            <div class="date-display" id="date-display" onclick="openCalendar('main')">2026/11/23</div>
+            <div class="date-display" id="date-display" onclick="openCalendar('main')">2026/12/05</div>
             <button class="date-btn" onclick="changeDate(1)">❯</button>
         </div>
     </header>
@@ -423,7 +423,18 @@
 
     <!-- 2. 查帳頁 -->
     <div class="page" id="page-ledger">
-        <h2 style="text-align: center; margin-bottom: 15px; font-weight: bold; color: var(--text-main);">收支總覽</h2>
+        <h2 style="text-align: center; margin-bottom: 12px; font-weight: bold; color: var(--text-main);">收支總覽</h2>
+
+        <div class="ledger-range-top-card">
+            <div class="time-range-btns">
+                <button class="time-btn" id="btn-range-7" onclick="setLedgerRange(7)">7天</button>
+                <button class="time-btn" id="btn-range-15" onclick="setLedgerRange(15)">半月</button>
+                <button class="time-btn active" id="btn-range-30" onclick="setLedgerRange(30)">本月</button>
+                <button class="time-btn" id="btn-range-365" onclick="setLedgerRange(365)">本年</button>
+                <button class="time-btn" id="btn-range-all" onclick="setLedgerRange('all')">全部</button>
+            </div>
+        </div>
+
         <div class="ledger-summary">
             <div class="ledger-summary-item">
                 <div class="ledger-combined-line">
@@ -434,15 +445,17 @@
                     <span id="ledger-income-label">本月總收入</span>
                     <span class="ledger-combined-val income" id="ledger-month-income">+ 0</span>
                 </div>
+                <div class="ledger-meta-stat" id="ledger-count-avg">共 0 筆 | 日均 $0</div>
             </div>
             <div class="ledger-summary-item">
-                <span class="label" id="ledger-net-label">本月淨加總</span>
+                <span class="label" id="ledger-net-label">本月結餘</span>
                 <span class="amount" id="ledger-month-net" style="color: var(--text-light);">0</span>
             </div>
         </div>
+
         <div class="chart-card">
             <div class="chart-card-top">
-                <span class="chart-card-title" id="ledger-chart-title">消費趨勢</span>
+                <span class="chart-card-title" id="ledger-chart-title">本月消費趨勢</span>
                 <div class="chart-top-controls">
                     <div class="flow-toggle-group">
                         <button class="flow-btn active-expense" id="btn-flow-expense" onclick="setLedgerFlow('expense')">支出</button>
@@ -453,13 +466,19 @@
                     </button>
                 </div>
             </div>
-            <div class="time-range-btns">
-                <button class="time-btn" id="btn-range-7" onclick="setLedgerRange(7)">7天</button>
-                <button class="time-btn" id="btn-range-15" onclick="setLedgerRange(15)">半月</button>
-                <button class="time-btn active" id="btn-range-30" onclick="setLedgerRange(30)">本月</button>
-                <button class="time-btn" id="btn-range-365" onclick="setLedgerRange(365)">本年</button>
-                <button class="time-btn" id="btn-range-all" onclick="setLedgerRange('all')">全部</button>
+
+            <!-- 趨勢圖上方每日支出日曆 -->
+            <div class="mini-cal-box" id="ledger-daily-cal-box">
+                <div class="mini-cal-header">
+                    <span id="mini-cal-title">2026年 12月 每日支出</span>
+                    <div class="mini-cal-nav">
+                        <button type="button" onclick="shiftMiniCalMonth(-1)">❮</button>
+                        <button type="button" onclick="shiftMiniCalMonth(1)">❯</button>
+                    </div>
+                </div>
+                <div class="mini-cal-grid" id="mini-cal-grid"></div>
             </div>
+
             <div class="line-chart-container">
                 <canvas id="lineChart"></canvas>
                 <div class="doughnut-center-label" id="doughnut-center-label">
@@ -469,28 +488,6 @@
             </div>
             <div class="chart-description" id="chart-desc"></div>
         </div>
-        <div class="ledger-filter-bar">
-            <div class="ledger-filter-row" style="margin-bottom: 5px;">
-                <span class="ledger-filter-title" id="ledger-detail-title">支出明細</span>
-                <input type="text" id="ledger-search" class="search-input" placeholder="搜尋備註或類別..." oninput="renderApp()">
-            </div>
-            <div class="ledger-filter-row" id="ledger-filter-controls-row" style="justify-content: space-between;">
-                <button type="button" class="partial-sum-btn" id="btn-partial-ledger" onclick="togglePartialSelectMode('ledger')">部分加總</button>
-                <div class="ledger-filter-controls">
-                    <div class="custom-select-wrapper inline" id="ledger-sort-wrapper">
-                        <div class="custom-select inline" onclick="toggleSelect('ledger-sort-wrapper')">新到舊</div>
-                        <div class="custom-options">
-                            <div class="custom-option selected" onclick="selectOption('ledger-sort-wrapper', 'date-desc', '新到舊', renderApp)">新到舊</div>
-                            <div class="custom-option" onclick="selectOption('ledger-sort-wrapper', 'date-asc', '舊到新', renderApp)">舊到新</div>
-                            <div class="custom-option" onclick="selectOption('ledger-sort-wrapper', 'amount-desc', '高到低', renderApp)">高到低</div>
-                            <div class="custom-option" onclick="selectOption('ledger-sort-wrapper', 'amount-asc', '低到高', renderApp)">低到高</div>
-                        </div>
-                        <input type="hidden" id="ledger-sort" value="date-desc">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <section class="tx-list expanded" id="ledger-tx-container"></section>
     </div>
 
     <!-- 3. 明細頁 -->
@@ -502,6 +499,8 @@
                 <button class="time-btn" id="btn-det-range-7" onclick="setDetailsRange(7)">7天</button>
                 <button class="time-btn" id="btn-det-range-15" onclick="setDetailsRange(15)">半月</button>
                 <button class="time-btn" id="btn-det-range-30" onclick="setDetailsRange(30)">本月</button>
+                <button class="time-btn" id="btn-det-range-365" onclick="setDetailsRange(365)">本年</button>
+                <button class="time-btn" id="btn-det-range-all" onclick="setDetailsRange('all')">全部</button>
             </div>
             <div class="detail-filter-btns">
                 <button class="detail-filter-btn active" id="btn-det-filter-all" onclick="setDetailsFilter('all')">全部</button>
@@ -572,6 +571,19 @@
     <div class="nav-item" id="nav-settings" onclick="switchPage('settings')"><svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg><span>設置</span></div>
 </nav>
 
+<!-- 單日消費紀錄視窗（點查帳每日支出日曆日期開啟） -->
+<div class="modal" id="day-tx-detail-modal" onclick="closeDayTxDetailModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h3 id="day-tx-detail-title" style="margin-bottom: 12px; font-weight: bold; text-align: center;">當日消費記錄</h3>
+        <div class="daily-summary-card" style="margin-bottom: 14px;">
+            <span class="daily-summary-date" id="day-tx-detail-sub">共 0 筆</span>
+            <span class="daily-summary-total neg" id="day-tx-detail-total">$ -0</span>
+        </div>
+        <div id="day-tx-detail-list" style="max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px;"></div>
+        <button class="btn-cancel" style="width: 100%; margin-top: 18px; border-radius: 12px;" onclick="closeDayTxDetailModal()">關閉視窗</button>
+    </div>
+</div>
+
 <!-- 部分加總結果視窗 -->
 <div class="custom-prompt" id="partial-result-modal" onclick="closePartialResultModal()">
     <div class="prompt-content" onclick="event.stopPropagation()">
@@ -607,7 +619,7 @@
                 <label>日期</label>
                 <div class="modal-date-bar">
                     <button type="button" class="modal-date-btn" onclick="changeTxDate(-1)">❮</button>
-                    <div class="modal-date-display" id="tx-date-display" onclick="openCalendar('tx')">2026/11/23 星期一</div>
+                    <div class="modal-date-display" id="tx-date-display" onclick="openCalendar('tx')">2026/12/05 星期六</div>
                     <button type="button" class="modal-date-btn" onclick="changeTxDate(1)">❯</button>
                 </div>
             </div>
@@ -680,19 +692,6 @@
             </div>
             <div class="action-buttons"><button class="btn-cancel" onclick="closeModal()">取消</button><button class="btn-submit" id="btn-save-tx" onclick="saveTransaction()">記錄</button></div>
         </div>
-    </div>
-</div>
-
-<!-- 類別明細視窗 -->
-<div class="modal" id="category-detail-modal" onclick="closeCategoryDetailModal()">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <h3 id="cat-detail-title" style="margin-bottom: 12px; font-weight: bold; text-align: center;">類別明細</h3>
-        <div class="daily-summary-card" style="margin-bottom: 14px;">
-            <span class="daily-summary-date" id="cat-detail-range">本月</span>
-            <span class="daily-summary-total neg" id="cat-detail-total">$ 0</span>
-        </div>
-        <div id="cat-detail-list" style="max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px;"></div>
-        <button class="btn-cancel" style="width: 100%; margin-top: 18px; border-radius: 12px;" onclick="closeCategoryDetailModal()">關閉明細</button>
     </div>
 </div>
 
@@ -776,19 +775,20 @@
     let detailsRangeDays = 1, detailsFilterType = 'all';
     let editingTxId = null, targetDeleteId = null, bubbleTimer = null;
     let viewingDate = new Date(), txModalDate = new Date(), calDate = new Date(), calendarTarget = 'main';
+    let miniCalMonthDate = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1);
     let db = JSON.parse(localStorage.getItem('pure_money_db')) || { transactions: [] };
 
-    // 首頁總資產預設隱藏
     let isBalanceVisible = false;
     let latestTotalBalance = 0;
 
-    // 部分加總狀態
     let partialSelectMode = false;
-    let partialSelectContext = null; // 'ledger' | 'details'
+    let partialSelectContext = null;
     let selectedPartialIds = new Set();
 
     function saveDB() { localStorage.setItem('pure_money_db', JSON.stringify(db)); }
     function toDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function getCutoffEndMs() { return new Date(viewingDate.getFullYear(), viewingDate.getMonth(), viewingDate.getDate(), 23, 59, 59, 999).getTime(); }
+
     function getCategoryObj(catName, type) {
         const list = type === 'income' ? incomeCategories : expenseCategories;
         return list.find(c => c.name === catName) || expenseCategories.find(c => c.name === catName) || incomeCategories.find(c => c.name === catName) || { name: '其他', emoji: type === 'income' ? '➕' : '➖', color: '#a8b0b8' };
@@ -819,10 +819,8 @@
     function updatePartialBarUI() {
         const bar = document.getElementById('partial-bar');
         const info = document.getElementById('partial-bar-info');
-        const btnLedger = document.getElementById('btn-partial-ledger');
         const btnDetails = document.getElementById('btn-partial-details');
 
-        if (btnLedger) btnLedger.classList.toggle('active', partialSelectMode && partialSelectContext === 'ledger');
         if (btnDetails) btnDetails.classList.toggle('active', partialSelectMode && partialSelectContext === 'details');
 
         if (!partialSelectMode) {
@@ -850,8 +848,7 @@
         partialSelectContext = context;
         selectedPartialIds.clear();
         updatePartialBarUI();
-        if (context === 'ledger') renderApp();
-        else renderDetailsPage();
+        renderDetailsPage();
     }
 
     function exitPartialSelectMode() {
@@ -859,17 +856,18 @@
         partialSelectContext = null;
         selectedPartialIds.clear();
         updatePartialBarUI();
-        renderApp();
+        renderDetailsPage();
     }
 
-    function handleTxItemClick(id, e) {
+    function toggleTxSelection(id, e) {
         if (e) e.stopPropagation();
         if (!partialSelectMode) return;
-        if (selectedPartialIds.has(id)) selectedPartialIds.delete(id);
-        else selectedPartialIds.add(id);
+        const numId = Number(id);
+        if (selectedPartialIds.has(numId)) selectedPartialIds.delete(numId);
+        else selectedPartialIds.add(numId);
 
-        const isChecked = selectedPartialIds.has(id);
-        const wrap = document.getElementById(`tx-wrapper-${id}`);
+        const isChecked = selectedPartialIds.has(numId);
+        const wrap = document.getElementById(`tx-wrapper-${numId}`);
         if (wrap) {
             wrap.classList.toggle('selected', isChecked);
             const chk = wrap.querySelector('.select-check');
@@ -928,6 +926,89 @@
 
     function closePartialResultModal() {
         document.getElementById('partial-result-modal').classList.remove('show');
+        trackModal(false);
+    }
+
+    function shiftMiniCalMonth(offset) {
+        miniCalMonthDate = new Date(miniCalMonthDate.getFullYear(), miniCalMonthDate.getMonth() + offset, 1);
+        renderMiniDailyExpenseCalendar();
+    }
+
+    function renderMiniDailyExpenseCalendar() {
+        const y = miniCalMonthDate.getFullYear(), m = miniCalMonthDate.getMonth();
+        const cutoffMs = getCutoffEndMs();
+        document.getElementById('mini-cal-title').innerText = `${y}年 ${m + 1}月 每日支出`;
+
+        const expByDay = {};
+        db.transactions.forEach(tx => {
+            if (tx.type !== 'expense' || tx.timestamp > cutoffMs) return;
+            const d = new Date(tx.timestamp);
+            if (d.getFullYear() === y && d.getMonth() === m) {
+                const day = d.getDate();
+                expByDay[day] = (expByDay[day] || 0) + tx.amount;
+            }
+        });
+
+        const grid = document.getElementById('mini-cal-grid');
+        const dows = ['日', '一', '二', '三', '四', '五', '六'];
+        let html = dows.map(d => `<div class="mini-cal-dow">${d}</div>`).join('');
+
+        const firstDow = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < firstDow; i++) {
+            html += '<div class="mini-cal-cell empty"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const cellEndMs = new Date(y, m, day, 23, 59, 59, 999).getTime();
+            if (cellEndMs > cutoffMs) {
+                html += `<div class="mini-cal-cell empty"><span class="mini-cal-day-num" style="opacity:0.35;">${day}</span></div>`;
+                continue;
+            }
+            const expAmt = expByDay[day] || 0;
+            const isCutoffDay = (viewingDate.getFullYear() === y && viewingDate.getMonth() === m && viewingDate.getDate() === day);
+            const cls = `mini-cal-cell${expAmt > 0 ? ' has-exp' : ''}${isCutoffDay ? ' is-cutoff' : ''}`;
+            const amtHtml = expAmt > 0 ? `<span class="mini-cal-exp-amt">-${expAmt.toLocaleString()}</span>` : '';
+            html += `<div class="${cls}" onclick="openDayTxDetailModal(${y}, ${m}, ${day})"><span class="mini-cal-day-num">${day}</span>${amtHtml}</div>`;
+        }
+        grid.innerHTML = html;
+    }
+
+    function openDayTxDetailModal(y, m, day) {
+        const dayStart = new Date(y, m, day, 0, 0, 0, 0).getTime();
+        const dayEnd = new Date(y, m, day, 23, 59, 59, 999).getTime();
+        const cutoffMs = getCutoffEndMs();
+        const effectiveEnd = Math.min(dayEnd, cutoffMs);
+
+        const dayExpTxs = db.transactions
+            .filter(t => t.type === 'expense' && t.timestamp >= dayStart && t.timestamp <= effectiveEnd)
+            .sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
+
+        const totalExp = dayExpTxs.reduce((s, t) => s + t.amount, 0);
+        document.getElementById('day-tx-detail-title').innerText = `${y}/${String(m + 1).padStart(2, '0')}/${String(day).padStart(2, '0')} 消費記錄`;
+        document.getElementById('day-tx-detail-sub').innerText = `共 ${dayExpTxs.length} 筆支出`;
+        const totEl = document.getElementById('day-tx-detail-total');
+        totEl.className = 'daily-summary-total ' + (totalExp > 0 ? 'neg' : 'zero');
+        totEl.innerText = totalExp > 0 ? `$ -${totalExp.toLocaleString()}` : '$ 0';
+
+        const list = document.getElementById('day-tx-detail-list');
+        if (!dayExpTxs.length) {
+            list.innerHTML = '<div style="text-align:center; padding: 24px; color: var(--text-light); font-size: 14px;">這天沒有消費記錄</div>';
+        } else {
+            list.innerHTML = dayExpTxs.map(tx => generateTxHTML(tx, true, false)).join('');
+        }
+
+        const mod = document.getElementById('day-tx-detail-modal');
+        mod.style.display = 'flex';
+        setTimeout(() => mod.classList.add('show'), 10);
+        trackModal(true);
+    }
+
+    function closeDayTxDetailModal() {
+        const mod = document.getElementById('day-tx-detail-modal');
+        if (!mod.classList.contains('show')) return;
+        mod.classList.remove('show');
+        setTimeout(() => mod.style.display = 'none', 300);
         trackModal(false);
     }
 
@@ -1093,7 +1174,7 @@
     }
 
     function editTx(id) {
-        resetAllSwipes(); closeCategoryDetailModal();
+        resetAllSwipes(); closeDayTxDetailModal();
         const tx = db.transactions.find(t => t.id === id);
         if (!tx) return;
         editingTxId = id;
@@ -1111,10 +1192,14 @@
     }
     function delTx(id) { targetDeleteId = id; document.getElementById('custom-confirm').classList.add('show'); trackModal(true); }
     function closeConfirmModal() { document.getElementById('custom-confirm').classList.remove('show'); targetDeleteId = null; resetAllSwipes(); trackModal(false); }
-    function executeDeleteTx() { if (targetDeleteId !== null) { db.transactions = db.transactions.filter(t => t.id !== targetDeleteId); selectedPartialIds.delete(targetDeleteId); saveDB(); closeCategoryDetailModal(); renderApp(); updatePartialBarUI(); } closeConfirmModal(); }
+    function executeDeleteTx() { if (targetDeleteId !== null) { db.transactions = db.transactions.filter(t => t.id !== targetDeleteId); selectedPartialIds.delete(targetDeleteId); saveDB(); closeDayTxDetailModal(); renderApp(); updatePartialBarUI(); } closeConfirmModal(); }
 
     function formatViewingDate() { document.getElementById('date-display').innerText = `${viewingDate.getFullYear()}/${String(viewingDate.getMonth()+1).padStart(2,'0')}/${String(viewingDate.getDate()).padStart(2,'0')}`; }
-    function changeDate(offset) { viewingDate.setDate(viewingDate.getDate() + offset); formatViewingDate(); renderApp(); }
+    function changeDate(offset) {
+        viewingDate.setDate(viewingDate.getDate() + offset);
+        miniCalMonthDate = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1);
+        formatViewingDate(); renderApp();
+    }
     function openCalendar(target = 'main') { calendarTarget = target; calDate = new Date(target === 'tx' ? txModalDate : viewingDate); renderCalendar(); document.getElementById('calendar-modal').classList.add('show'); trackModal(true); }
     function closeCalendar() { document.getElementById('calendar-modal').classList.remove('show'); trackModal(false); }
     function changeCalMonth(offset) { calDate.setMonth(calDate.getMonth() + offset); renderCalendar(); }
@@ -1131,7 +1216,11 @@
     }
     function selectDate(y, m, d) {
         if (calendarTarget === 'tx') { txModalDate = new Date(y, m, d); formatTxDate(); closeCalendar(); }
-        else { viewingDate = new Date(y, m, d); formatViewingDate(); closeCalendar(); renderApp(); }
+        else {
+            viewingDate = new Date(y, m, d);
+            miniCalMonthDate = new Date(y, m, 1);
+            formatViewingDate(); closeCalendar(); renderApp();
+        }
     }
 
     function updateChart(balObj) {
@@ -1158,23 +1247,13 @@
         ledgerFlowType = flow;
         document.getElementById('btn-flow-expense').className = 'flow-btn' + (flow === 'expense' ? ' active-expense' : '');
         document.getElementById('btn-flow-income').className = 'flow-btn' + (flow === 'income' ? ' active-income' : '');
-        updateLedgerChartHeader(); renderApp();
+        renderApp();
     }
-    function toggleLedgerChartType() { ledgerChartType = ledgerChartType === 'line' ? 'pie' : 'line'; updateLedgerChartHeader(); renderApp(); }
-    function updateLedgerChartHeader() {
-        const title = document.getElementById('ledger-chart-title'), btn = document.getElementById('chart-toggle-btn');
-        if (ledgerChartType === 'pie') {
-            title.innerText = (ledgerFlowType === 'income' ? '收入' : '支出') + '比例';
-            btn.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>趨勢</span>';
-        } else {
-            title.innerText = (ledgerFlowType === 'income' ? '收入' : '消費') + '趨勢';
-            btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>比例</span>';
-        }
-    }
+    function toggleLedgerChartType() { ledgerChartType = ledgerChartType === 'line' ? 'pie' : 'line'; renderApp(); }
 
     function getLedgerRangeInfo() {
         const y = viewingDate.getFullYear(), m = viewingDate.getMonth();
-        const endDate = new Date(viewingDate); endDate.setHours(23, 59, 59, 999);
+        const endDate = new Date(y, m, viewingDate.getDate(), 23, 59, 59, 999);
         const endStr = `${y}/${String(m + 1).padStart(2, '0')}/${String(viewingDate.getDate()).padStart(2, '0')}`;
         let startDate, labelPrefix, rangeTitle;
         if (ledgerRangeDays === 'all') {
@@ -1186,8 +1265,8 @@
         } else if (ledgerRangeDays === 30) {
             startDate = new Date(y, m, 1, 0, 0, 0, 0); labelPrefix = '本月'; rangeTitle = `本月 · 截至 ${endStr}`;
         } else {
-            startDate = new Date(viewingDate); startDate.setDate(endDate.getDate() - ledgerRangeDays + 1); startDate.setHours(0, 0, 0, 0);
-            labelPrefix = `近${ledgerRangeDays}天`;
+            startDate = new Date(y, m, viewingDate.getDate() - ledgerRangeDays + 1, 0, 0, 0, 0);
+            labelPrefix = `${ledgerRangeDays}天`;
             rangeTitle = `${String(startDate.getMonth()+1).padStart(2,'0')}/${String(startDate.getDate()).padStart(2,'0')} - ${String(endDate.getMonth()+1).padStart(2,'0')}/${String(endDate.getDate()).padStart(2,'0')}`;
         }
         return { startDate, endDate, startMs: startDate.getTime(), endMs: endDate.getTime(), labelPrefix, rangeTitle };
@@ -1196,7 +1275,20 @@
     function updateLedgerChart(flowTx, rangeInfo) {
         const ctx = document.getElementById('lineChart'), isDark = document.body.classList.contains('dark-mode');
         const centerLabel = document.getElementById('doughnut-center-label'), centerTitle = document.getElementById('doughnut-center-title'), centerVal = document.getElementById('doughnut-center-val');
-        const isInc = ledgerFlowType === 'income', flowLabel = isInc ? '收入' : '支出';
+        const isInc = ledgerFlowType === 'income';
+        const flowNoun = isInc ? '收入' : '消費';
+        const flowLabel = isInc ? '收入' : '支出';
+
+        const titleEl = document.getElementById('ledger-chart-title');
+        const toggleBtn = document.getElementById('chart-toggle-btn');
+        if (ledgerChartType === 'pie') {
+            titleEl.innerText = `${rangeInfo.labelPrefix}${flowLabel}比例`;
+            toggleBtn.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>趨勢</span>';
+        } else {
+            titleEl.innerText = `${rangeInfo.labelPrefix}${flowNoun}趨勢`;
+            toggleBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>比例</span>';
+        }
+
         if (myLedgerChart) { myLedgerChart.destroy(); myLedgerChart = null; }
 
         if (ledgerChartType === 'pie') {
@@ -1212,9 +1304,9 @@
                 options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: c => !sortedCats.length ? ' 0' : ` ${labels[c.dataIndex]}: $${dataVals[c.dataIndex].toLocaleString()} (${((dataVals[c.dataIndex]/total)*100).toFixed(1)}%)` } } } }
             });
             document.getElementById('chart-desc').innerHTML = sortedCats.length
-                ? `${rangeInfo.labelPrefix}共${flowLabel} <strong>${total.toLocaleString()}</strong> 元，最大${flowLabel}類別為 <strong>${sortedCats[0][0]}</strong>（${((sortedCats[0][1]/total)*100).toFixed(1)}%）。點擊下方類別可查看明細。`
+                ? `${rangeInfo.labelPrefix}共${flowLabel} <strong>${total.toLocaleString()}</strong> 元，最大${flowLabel}類別為 <strong>${sortedCats[0][0]}</strong>（${((sortedCats[0][1]/total)*100).toFixed(1)}%）。`
                 : `${rangeInfo.labelPrefix}尚無${flowLabel}記錄。`;
-            return { sortedCats, total };
+            return;
         }
 
         centerLabel.classList.remove('show');
@@ -1243,27 +1335,6 @@
             type: 'line', data: { labels: dateLabels, datasets: [{ label: `${flowLabel}金額`, data: seriesData, borderColor: lineColor, backgroundColor: fillColor, borderWidth: 2, fill: true, tension: 0.4, pointRadius: 2, pointBackgroundColor: lineColor }] },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } }, scales: { x: { grid: { color: isDark ? '#333' : '#d9edf9', drawBorder: false }, ticks: { color: isDark ? '#aaa' : '#6b7c8c', maxTicksLimit: 7 } }, y: { beginAtZero: true, grid: { color: isDark ? '#333' : '#d9edf9', drawBorder: false }, ticks: { color: isDark ? '#aaa' : '#6b7c8c', maxTicksLimit: 5 } } } }
         });
-        return null;
-    }
-
-    function openCategoryDetailModal(catName) {
-        const rangeInfo = getLedgerRangeInfo(), isInc = ledgerFlowType === 'income', flowLabel = isInc ? '收入' : '支出';
-        const catTxs = db.transactions.filter(tx => tx.type === ledgerFlowType && (tx.category || '其他') === catName && tx.timestamp >= rangeInfo.startMs && tx.timestamp <= rangeInfo.endMs).sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
-        const total = catTxs.reduce((s, t) => s + t.amount, 0);
-        document.getElementById('cat-detail-title').innerText = `${catName} ${flowLabel}明細`;
-        document.getElementById('cat-detail-range').innerText = rangeInfo.rangeTitle;
-        const totEl = document.getElementById('cat-detail-total');
-        totEl.className = 'daily-summary-total ' + (isInc ? 'pos' : 'neg');
-        totEl.innerText = `$ ${isInc ? '+' : '-'}${total.toLocaleString()}`;
-        const list = document.getElementById('cat-detail-list');
-        list.innerHTML = catTxs.length === 0 ? '<div style="text-align:center; padding: 20px; color: var(--text-light); font-size: 14px;">查無記錄</div>' : '';
-        catTxs.forEach(tx => list.insertAdjacentHTML('beforeend', generateTxHTML(tx, false, false)));
-        const m = document.getElementById('category-detail-modal'); m.style.display = 'flex'; setTimeout(() => m.classList.add('show'), 10); trackModal(true);
-    }
-    function closeCategoryDetailModal() {
-        const m = document.getElementById('category-detail-modal');
-        if (!m.classList.contains('show')) return;
-        m.classList.remove('show'); setTimeout(() => m.style.display = 'none', 300); trackModal(false);
     }
 
     function calculateCurrentBalances(cutoffMs) {
@@ -1296,8 +1367,8 @@
         const isSelMode = allowSelect && partialSelectMode;
         const isChecked = isSelMode && selectedPartialIds.has(tx.id);
         const wrapCls = `tx-item-wrapper${isSelMode ? ' select-mode' : ''}${isChecked ? ' selected' : ''}`;
-        const itemClickAttr = isSelMode ? `onclick="handleTxItemClick(${tx.id}, event)"` : '';
-        const checkClickAttr = isSelMode ? `onclick="handleTxItemClick(${tx.id}, event)"` : '';
+        const itemClickAttr = isSelMode ? `onclick="toggleTxSelection(${tx.id}, event)"` : '';
+        const checkClickAttr = isSelMode ? `onclick="toggleTxSelection(${tx.id}, event)"` : '';
 
         return `<div class="${wrapCls}" id="tx-wrapper-${tx.id}"><div class="tx-actions"><div class="tx-btn tx-btn-edit" onclick="editTx(${tx.id})">編輯</div><div class="tx-btn tx-btn-del" onclick="delTx(${tx.id})">刪除</div></div><div class="tx-item type-${tx.type}" id="tx-item-${tx.id}" ${itemClickAttr} ontouchstart="swStart(event)" ontouchmove="swMove(event)" ontouchend="swEnd(event)"><div class="tx-left-group"><span class="select-check" ${checkClickAttr}>${isChecked ? '✓' : ''}</span><div class="tx-cat-icon">${iconHtml}</div><div class="tx-left"><div class="tx-title">${titleText}</div><div class="tx-meta">${notePart}${accText}</div></div></div><div class="tx-right">${amountText}</div></div></div>`;
     }
@@ -1332,19 +1403,27 @@
     }
 
     function renderDetailsPage() {
-        const endDate = new Date(viewingDate); endDate.setHours(23, 59, 59, 999);
-        const startDate = new Date(viewingDate);
-        let rangeLabel = '今日';
+        const y = viewingDate.getFullYear(), m = viewingDate.getMonth(), d = viewingDate.getDate();
+        const endDate = new Date(y, m, d, 23, 59, 59, 999);
+        let startDate, rangeLabel;
+
         if (detailsRangeDays === 1) {
-            startDate.setHours(0, 0, 0, 0);
+            startDate = new Date(y, m, d, 0, 0, 0, 0);
             rangeLabel = '今日';
         } else if (detailsRangeDays === 30) {
-            startDate.setDate(1); startDate.setHours(0, 0, 0, 0);
+            startDate = new Date(y, m, 1, 0, 0, 0, 0);
             rangeLabel = '本月';
-        } else {
-            startDate.setDate(startDate.getDate() - detailsRangeDays + 1);
+        } else if (detailsRangeDays === 365) {
+            startDate = new Date(y, 0, 1, 0, 0, 0, 0);
+            rangeLabel = '本年';
+        } else if (detailsRangeDays === 'all') {
+            const valid = db.transactions.filter(t => t.type !== 'adjust' && t.timestamp <= endDate.getTime());
+            startDate = new Date(valid.length ? Math.min(...valid.map(t => t.timestamp)) : viewingDate);
             startDate.setHours(0, 0, 0, 0);
-            rangeLabel = detailsRangeDays === 15 ? '半月' : '近7天';
+            rangeLabel = '全部';
+        } else {
+            startDate = new Date(y, m, d - detailsRangeDays + 1, 0, 0, 0, 0);
+            rangeLabel = detailsRangeDays === 15 ? '半月' : `${detailsRangeDays}天`;
         }
 
         let rangeTx = db.transactions.filter(t => t.type !== 'adjust' && t.timestamp >= startDate.getTime() && t.timestamp <= endDate.getTime());
@@ -1360,7 +1439,7 @@
             else if (tx.type === 'transfer') tr += tx.amount;
         });
 
-        const cutoffStr = `${viewingDate.getFullYear()}/${String(viewingDate.getMonth() + 1).padStart(2, '0')}/${String(viewingDate.getDate()).padStart(2, '0')}`;
+        const cutoffStr = `${y}/${String(m + 1).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
         let summaryNums = '';
         if (detailsFilterType === 'expense') summaryNums = `<span class="day-group-exp">支 -${exp.toLocaleString()}</span>`;
         else if (detailsFilterType === 'income') summaryNums = `<span class="day-group-inc">收 +${inc.toLocaleString()}</span>`;
@@ -1373,16 +1452,19 @@
         if (!rangeTx.length) {
             html += '<div style="text-align:center; padding: 24px; color: var(--text-light); font-size: 14px;">此區間無符合的交易紀錄</div>';
         } else {
-            rangeTx.forEach(tx => html += generateTxHTML(tx, false, true));
+            html += '<div class="tx-list">';
+            rangeTx.forEach(tx => { html += generateTxHTML(tx, false, true); });
+            html += '</div>';
         }
         html += '</div>';
         container.innerHTML = html;
+        updatePartialBarUI();
     }
 
     function renderApp() {
         resetAllSwipes();
-        const endOfDayMs = new Date(viewingDate).setHours(23, 59, 59, 999);
-        const { bal } = calculateCurrentBalances(endOfDayMs);
+        const cutoffMs = getCutoffEndMs();
+        const { bal } = calculateCurrentBalances(cutoffMs);
         updateChart(bal);
 
         document.getElementById('acc-post-val').innerText = bal.post.toLocaleString();
@@ -1392,10 +1474,10 @@
 
         renderDetailsPage();
 
-        const rangeInfo = getLedgerRangeInfo(), isInc = ledgerFlowType === 'income', flowLabel = isInc ? '收入' : '支出';
+        const rangeInfo = getLedgerRangeInfo();
         document.getElementById('ledger-income-label').innerText = `${rangeInfo.labelPrefix}總收入`;
         document.getElementById('ledger-expense-label').innerText = `${rangeInfo.labelPrefix}總支出`;
-        document.getElementById('ledger-net-label').innerText = `${rangeInfo.labelPrefix}淨加總`;
+        document.getElementById('ledger-net-label').innerText = `${rangeInfo.labelPrefix}結餘`;
 
         const rangeTx = db.transactions.filter(t => t.type !== 'adjust' && t.timestamp >= rangeInfo.startMs && t.timestamp <= rangeInfo.endMs);
         let totInc = 0, totExp = 0;
@@ -1403,34 +1485,18 @@
         document.getElementById('ledger-month-income').innerText = `+ ${totInc.toLocaleString()}`;
         document.getElementById('ledger-month-expense').innerText = `- ${totExp.toLocaleString()}`;
 
+        const daySpan = Math.max(1, Math.round((rangeInfo.endDate - rangeInfo.startDate) / 86400000) + 1);
+        const dailyAvgExp = Math.round(totExp / daySpan);
+        document.getElementById('ledger-count-avg').innerText = `共 ${rangeTx.length} 筆 | 日均 $${dailyAvgExp.toLocaleString()}`;
+
         const netVal = totInc - totExp;
         const netEl = document.getElementById('ledger-month-net');
         netEl.innerText = `${netVal > 0 ? '+' : ''}${netVal.toLocaleString()}`;
         netEl.style.color = netVal > 0 ? (document.body.classList.contains('dark-mode') ? 'var(--accent)' : '#3a9ad9') : (netVal < 0 ? 'var(--expense)' : 'var(--text-light)');
 
+        renderMiniDailyExpenseCalendar();
         const flowTx = rangeTx.filter(t => t.type === ledgerFlowType);
-        const pieResult = updateLedgerChart(flowTx, rangeInfo);
-        const ledgerContainer = document.getElementById('ledger-tx-container'), searchInput = document.getElementById('ledger-search'), filterRow = document.getElementById('ledger-filter-controls-row'), detailTitle = document.getElementById('ledger-detail-title');
-
-        if (ledgerChartType === 'pie') {
-            detailTitle.innerText = `類別${flowLabel}明細`;
-            searchInput.classList.add('hidden'); filterRow.classList.add('hidden');
-            const { sortedCats, total } = pieResult;
-            ledgerContainer.innerHTML = `<div class="daily-summary-card"><span class="daily-summary-date">${rangeInfo.rangeTitle}</span><span class="daily-summary-total ${total > 0 ? (isInc ? 'pos' : 'neg') : 'zero'}">$ ${total > 0 ? (isInc ? '+' : '-') : ''}${total.toLocaleString()}</span></div>`;
-            if (!sortedCats.length) ledgerContainer.insertAdjacentHTML('beforeend', `<div style="text-align:center; padding: 20px; color: var(--text-light); font-size: 14px;">該區間無${flowLabel}紀錄</div>`);
-            else sortedCats.forEach(([catName, amt]) => {
-                const catObj = getCategoryObj(catName, ledgerFlowType), pct = total > 0 ? ((amt / total) * 100).toFixed(1) : '0.0';
-                ledgerContainer.insertAdjacentHTML('beforeend', `<div class="cat-summary-card" onclick="openCategoryDetailModal('${catName}')"><div class="cat-summary-left"><div class="cat-summary-icon" style="background:${catObj.color}">${catObj.emoji}</div><div><div class="cat-summary-name">${catName}</div><div class="cat-summary-pct">${pct}%</div></div></div><div class="cat-summary-right ${isInc ? 'income' : ''}"><span>$ ${isInc ? '+' : '-'}${amt.toLocaleString()}</span><span class="cat-summary-arrow">❯</span></div></div>`);
-            });
-        } else {
-            detailTitle.innerText = `${flowLabel}明細`;
-            searchInput.classList.remove('hidden'); filterRow.classList.remove('hidden');
-            let displayTx = applyFilterAndSort(flowTx, null, 'ledger-sort', searchInput.value);
-            let sumFlow = displayTx.reduce((s, t) => s + t.amount, 0);
-            ledgerContainer.innerHTML = `<div class="daily-summary-card"><span class="daily-summary-date">${rangeInfo.rangeTitle}</span><span class="daily-summary-total ${sumFlow > 0 ? (isInc ? 'pos' : 'neg') : 'zero'}">$ ${sumFlow > 0 ? (isInc ? '+' : '-') : ''}${sumFlow.toLocaleString()}</span></div>`;
-            if (!displayTx.length) ledgerContainer.insertAdjacentHTML('beforeend', `<div style="text-align:center; padding: 20px; color: var(--text-light); font-size: 14px;">查無${flowLabel}紀錄</div>`);
-            else displayTx.forEach(t => ledgerContainer.insertAdjacentHTML('beforeend', generateTxHTML(t, false, true)));
-        }
+        updateLedgerChart(flowTx, rangeInfo);
     }
 
     function setTxType(type) {
@@ -1466,7 +1532,10 @@
             if (currentType === 'transfer') { newTx.fromAcc = fAcc; newTx.toAcc = tAcc; } else newTx.singleAcc = acc;
             db.transactions.push(newTx);
         }
-        saveDB(); viewingDate = new Date(txTs); formatViewingDate(); closeModal();
+        saveDB();
+        viewingDate = new Date(txTs);
+        miniCalMonthDate = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1);
+        formatViewingDate(); closeModal();
         if (currentPage === 'details') renderApp();
         else switchPage('details');
     }
@@ -1499,21 +1568,22 @@
     function closeAdjustHistoryModal() { const m = document.getElementById('adjust-history-modal'); m.classList.remove('show'); setTimeout(() => m.style.display = 'none', 300); trackModal(false); }
 
     function openBalanceModal() {
-        const { bal } = calculateCurrentBalances(Date.now());
+        const { bal } = calculateCurrentBalances(getCutoffEndMs());
         document.getElementById('init-post').value = bal.post; document.getElementById('init-cash').value = bal.cash;
         document.getElementById('init-jko').value = bal.jko; document.getElementById('init-easycard').value = bal.easycard;
         const m = document.getElementById('balance-modal'); m.style.display = 'flex'; setTimeout(() => m.classList.add('show'), 10); trackModal(true);
     }
     function closeBalanceModal() { const m = document.getElementById('balance-modal'); m.classList.remove('show'); setTimeout(() => m.style.display = 'none', 300); trackModal(false); }
     function saveInitialBalances() {
-        const { bal: prevBal } = calculateCurrentBalances(Date.now());
+        const { bal: prevBal } = calculateCurrentBalances(getCutoffEndMs());
         const nP = parseFloat(document.getElementById('init-post').value) || 0, nC = parseFloat(document.getElementById('init-cash').value) || 0;
-        const nJ = parseFloat(document.getElementById('init-jko').value) || 0, nE = parseFloat(document.getElementById('init-easycard').value) || 0, ts = Date.now();
+        const nJ = parseFloat(document.getElementById('init-jko').value) || 0, nE = parseFloat(document.getElementById('init-easycard').value) || 0;
+        const ts = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), viewingDate.getDate(), 12, 0, 0).getTime();
         db.transactions.push({ id: ts, timestamp: ts, type: 'adjust', singleAcc: 'post', prevAmount: prevBal.post, amount: nP, note: '系統校正' });
         db.transactions.push({ id: ts+1, timestamp: ts+1, type: 'adjust', singleAcc: 'cash', prevAmount: prevBal.cash, amount: nC, note: '系統校正' });
         db.transactions.push({ id: ts+2, timestamp: ts+2, type: 'adjust', singleAcc: 'jko', prevAmount: prevBal.jko, amount: nJ, note: '系統校正' });
         db.transactions.push({ id: ts+3, timestamp: ts+3, type: 'adjust', singleAcc: 'easycard', prevAmount: prevBal.easycard, amount: nE, note: '系統校正' });
-        saveDB(); closeBalanceModal(); viewingDate = new Date(); formatViewingDate(); showAlert('餘額校正成功！', () => switchPage('home'));
+        saveDB(); closeBalanceModal(); formatViewingDate(); showAlert('餘額校正成功！', () => switchPage('home'));
     }
 
     function exportData() {
@@ -1544,7 +1614,7 @@
                     return tx;
                 })
             };
-            saveDB(); viewingDate = new Date(); formatViewingDate(); e.target.value = '';
+            saveDB(); viewingDate = new Date(); miniCalMonthDate = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1); formatViewingDate(); e.target.value = '';
             try { renderApp(); showAlert('資料匯入成功！', () => switchPage('home')); }
             catch (err) { console.error(err); showAlert('資料已存檔，但畫面更新出錯：' + err.message); }
         };
