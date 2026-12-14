@@ -255,13 +255,14 @@
         .doughnut-center-val { font-size: 20px; color: var(--text-main); font-weight: 900; }
 
         .accounts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
-        .account-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 18px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .accounts-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .account-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 18px 10px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         .account-card-name { font-size: 14px; font-weight: bold; color: var(--text-light); margin-bottom: 6px; }
-        .account-card-value { font-size: 22px; font-weight: 900; color: var(--text-main); }
+        .account-card-value { font-size: 20px; font-weight: 900; color: var(--text-main); word-break: break-all; text-align: center; }
         .settings-section-title { font-size: 14px; font-weight: bold; color: #4c8bb8; margin: 22px 0 10px 4px; letter-spacing: 0.5px; }
         body.dark-mode .settings-section-title { color: var(--text-light); }
-        .settings-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-        .settings-card button { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-size: 14px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .settings-card { background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 16px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: var(--card-shadow); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .settings-card button { background: var(--accent); color: white; border: none; padding: 10px 18px; border-radius: 10px; font-size: 14px; cursor: pointer; font-weight: bold; transition: 0.2s; white-space: nowrap; }
         .settings-card button:active { transform: scale(0.95); }
         .settings-title { font-size: 16px; font-weight: bold; }
 
@@ -324,6 +325,7 @@
         .modal-date-display { font-size: 15px; font-weight: bold; color: var(--text-main); cursor: pointer; padding: 4px 10px; letter-spacing: 0.5px; }
 
         .acc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 1px; }
+        .acc-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
         .acc-grid-item { padding: 11px 4px; border-radius: 12px; border: 1.5px solid var(--border-color); background: rgba(255,255,255,0.7); color: var(--text-light); font-size: 13px; font-weight: bold; text-align: center; cursor: pointer; transition: 0.2s ease; white-space: nowrap; }
         body.dark-mode .acc-grid-item { background: transparent; }
         .acc-grid-item.active { border-color: var(--accent); background: rgba(110, 193, 242, 0.22); color: #2b86c5; }
@@ -474,7 +476,7 @@
     <!-- 1. 首頁 -->
     <div class="page active" id="page-home">
         <div class="dashboard">
-            <h2>淨累積資產 TWD</h2>
+            <h2 id="home-currency-title">淨累積資產 TWD</h2>
             <div class="balance-center-wrap">
                 <div id="total-balance-display">*****</div>
                 <button type="button" class="eye-toggle-btn" id="balance-eye-btn" onclick="toggleBalanceVisibility()" aria-label="切換顯示總資產">
@@ -599,12 +601,7 @@
     <div class="page" id="page-settings">
         <h2 style="margin-bottom: 16px; text-align: center; font-weight: bold; font-size: 24px;">系統設置</h2>
         <div class="settings-section-title" style="margin-top: 0;">帳戶總覽</div>
-        <div class="accounts-grid">
-            <div class="account-card"><div class="account-card-name">郵局</div><div class="account-card-value" style="color: #55b2e8;" id="acc-post-val">0</div></div>
-            <div class="account-card"><div class="account-card-name">現金</div><div class="account-card-value" style="color: #f28ba0;" id="acc-cash-val">0</div></div>
-            <div class="account-card"><div class="account-card-name">街口</div><div class="account-card-value" style="color: #eb9387;" id="acc-jko-val">0</div></div>
-            <div class="account-card"><div class="account-card-name">悠游卡</div><div class="account-card-value" style="color: #8f9bf2;" id="acc-easy-val">0</div></div>
-        </div>
+        <div class="accounts-grid" id="settings-accounts-grid"></div>
         <div class="action-buttons" style="margin-top: 0; margin-bottom: 20px;">
             <button class="btn-cancel" onclick="openAdjustHistoryModal()">查看校正記錄</button>
             <button class="btn-submit" onclick="openBalanceModal()">進行餘額校正</button>
@@ -617,6 +614,7 @@
             <input type="file" id="import-file" accept=".json" style="display:none;" onchange="handleImport(event)">
         </div>
         <div class="settings-card"><span class="settings-title">深色模式</span><button onclick="toggleTheme()" id="theme-btn">切換</button></div>
+        <div class="settings-card"><span class="settings-title" id="region-settings-title">地區環境（台灣 TWD）</span><button onclick="toggleRegionMode()" id="region-btn">切換馬來西亞</button></div>
     </div>
 </div>
 
@@ -766,26 +764,16 @@
                     <div style="flex:1">
                         <label>從哪裡扣款？</label>
                         <div class="custom-select-wrapper" id="tx-from-acc-wrapper">
-                            <div class="custom-select" onclick="toggleSelect('tx-from-acc-wrapper')">郵局</div>
-                            <div class="custom-options">
-                                <div class="custom-option selected" onclick="selectOption('tx-from-acc-wrapper', 'post', '郵局')">郵局</div>
-                                <div class="custom-option" onclick="selectOption('tx-from-acc-wrapper', 'cash', '現金')">現金</div>
-                                <div class="custom-option" onclick="selectOption('tx-from-acc-wrapper', 'jko', '街口')">街口</div>
-                                <div class="custom-option" onclick="selectOption('tx-from-acc-wrapper', 'easycard', '悠游卡')">悠游卡</div>
-                            </div>
+                            <div class="custom-select" id="tx-from-acc-label" onclick="toggleSelect('tx-from-acc-wrapper')">郵局</div>
+                            <div class="custom-options" id="tx-from-acc-options"></div>
                             <input type="hidden" id="tx-from-acc" value="post">
                         </div>
                     </div>
                     <div style="flex:1">
                         <label>錢轉到哪裡？</label>
                         <div class="custom-select-wrapper" id="tx-to-acc-wrapper">
-                            <div class="custom-select" onclick="toggleSelect('tx-to-acc-wrapper')">現金</div>
-                            <div class="custom-options">
-                                <div class="custom-option" onclick="selectOption('tx-to-acc-wrapper', 'post', '郵局')">郵局</div>
-                                <div class="custom-option selected" onclick="selectOption('tx-to-acc-wrapper', 'cash', '現金')">現金</div>
-                                <div class="custom-option" onclick="selectOption('tx-to-acc-wrapper', 'jko', '街口')">街口</div>
-                                <div class="custom-option" onclick="selectOption('tx-to-acc-wrapper', 'easycard', '悠游卡')">悠游卡</div>
-                            </div>
+                            <div class="custom-select" id="tx-to-acc-label" onclick="toggleSelect('tx-to-acc-wrapper')">現金</div>
+                            <div class="custom-options" id="tx-to-acc-options"></div>
                             <input type="hidden" id="tx-to-acc" value="cash">
                         </div>
                     </div>
@@ -794,7 +782,7 @@
             <div class="form-group" id="group-category"><label>類別</label><div class="category-grid" id="category-grid"></div></div>
             <div class="form-group"><label>備註</label><input type="text" id="tx-note" placeholder="輸入項目（選填）" onfocus="closeCalc()"></div>
             <div class="form-group" id="group-amount">
-                <label>金額 (TWD)</label>
+                <label id="tx-amount-label">金額 (TWD)</label>
                 <input type="text" id="tx-amount" placeholder="輸入金額" readonly onclick="openCalc()">
                 <div class="calc-pad" id="calc-pad">
                     <button type="button" class="calc-btn" onclick="calcPress('7')">7</button>
@@ -851,10 +839,7 @@
             </button>
         </div>
         <p style="font-size: 13px; color: var(--text-light); margin-bottom: 20px;">請輸入各帳戶「目前」的實際餘額，系統會自動產生一筆校正紀錄對齊金額。</p>
-        <div class="form-group"><label>郵局</label><input type="number" id="init-post" inputmode="decimal"></div>
-        <div class="form-group"><label>現金</label><input type="number" id="init-cash" inputmode="decimal"></div>
-        <div class="form-group"><label>街口</label><input type="number" id="init-jko" inputmode="decimal"></div>
-        <div class="form-group"><label>悠游卡</label><input type="number" id="init-easycard" inputmode="decimal"></div>
+        <div id="balance-inputs-container"></div>
         <div class="action-buttons"><button class="btn-submit" onclick="saveInitialBalances()">確認修改</button><button class="btn-cancel" onclick="closeBalanceModal()">取消</button></div>
     </div>
 </div>
@@ -888,9 +873,31 @@
 <script>
     Chart.register(ChartDataLabels);
 
-    const accKeys = ['post', 'cash', 'jko', 'easycard'];
-    const accNames = { post: '郵局', cash: '現金', jko: '街口', easycard: '悠游卡' };
-    const accColors = ['#7bcaf5', '#ffb6c1', '#f1a9a0', '#b8c0ff'];
+    const REGION_CONFIGS = {
+        tw: {
+            code: 'tw',
+            name: '台灣',
+            currency: 'TWD',
+            dbKey: 'pure_money_db',
+            themeKey: 'pure_money_theme',
+            accKeys: ['post', 'cash', 'jko', 'easycard'],
+            accNames: { post: '郵局', cash: '現金', jko: '街口', easycard: '悠游卡' },
+            accColors: ['#7bcaf5', '#ffb6c1', '#f1a9a0', '#b8c0ff'],
+            accTextColors: ['#55b2e8', '#f28ba0', '#eb9387', '#8f9bf2']
+        },
+        my: {
+            code: 'my',
+            name: '馬來西亞',
+            currency: 'MYR',
+            dbKey: 'pure_money_db_my',
+            themeKey: 'pure_money_theme_my',
+            accKeys: ['bank', 'cash', 'tng'],
+            accNames: { bank: '銀行', cash: '現金', tng: 'TNG' },
+            accColors: ['#7bcaf5', '#ffb6c1', '#61d095'],
+            accTextColors: ['#55b2e8', '#f28ba0', '#3ca872']
+        }
+    };
+
     const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
     const expenseCategories = [
@@ -914,6 +921,19 @@
         { name: '其他', emoji: '➕', color: '#a8b0b8' }
     ];
 
+    let currentRegion = localStorage.getItem('pure_money_region') === 'my' ? 'my' : 'tw';
+    function getRegionCfg() { return REGION_CONFIGS[currentRegion] || REGION_CONFIGS.tw; }
+    function getAccKeys() { return getRegionCfg().accKeys; }
+    function getAccNames() { return getRegionCfg().accNames; }
+    function getAccColors() { return getRegionCfg().accColors; }
+    function getAccTextColors() { return getRegionCfg().accTextColors; }
+    function getCurrencyCode() { return getRegionCfg().currency; }
+
+    function loadRegionDB(regionCode) {
+        const cfg = REGION_CONFIGS[regionCode] || REGION_CONFIGS.tw;
+        return JSON.parse(localStorage.getItem(cfg.dbKey)) || { transactions: [] };
+    }
+
     let selectedCategory = '吃', currentType = 'expense', currentPage = 'home';
     let myPieChart = null, myLedgerChart = null;
     let ledgerChartType = 'line', ledgerFlowType = 'expense', ledgerRangeDays = 30;
@@ -921,7 +941,7 @@
     let editingTxId = null, targetDeleteId = null, bubbleTimer = null;
     let viewingDate = new Date(), txModalDate = new Date(), calDate = new Date(), calendarTarget = 'main';
     let miniCalMonthDate = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1);
-    let db = JSON.parse(localStorage.getItem('pure_money_db')) || { transactions: [] };
+    let db = loadRegionDB(currentRegion);
 
     let isBalanceVisible = false;
     let latestTotalBalance = 0;
@@ -942,9 +962,80 @@
         waitingForNew: false
     };
 
-    // 取得該筆紀錄的「實際新增成功時間戳」（不顯示於畫面，專門用於決定新舊排序）
     function getCreatedOrder(tx) {
         return Number(tx.createdAt ?? tx.id ?? tx.timestamp) || 0;
+    }
+
+    function applyRegionTheme() {
+        const cfg = getRegionCfg();
+        const isDark = localStorage.getItem(cfg.themeKey) === 'dark';
+        document.body.classList.toggle('dark-mode', isDark);
+        updateThemeMeta();
+    }
+
+    function syncRegionStaticUI() {
+        const cfg = getRegionCfg();
+        const keys = getAccKeys();
+        const names = getAccNames();
+
+        document.getElementById('home-currency-title').innerText = `淨累積資產 ${cfg.currency}`;
+        document.getElementById('tx-amount-label').innerText = `金額 (${cfg.currency})`;
+
+        const regionTitleEl = document.getElementById('region-settings-title');
+        const regionBtnEl = document.getElementById('region-btn');
+        if (currentRegion === 'my') {
+            regionTitleEl.innerText = '地區環境（馬來西亞 MYR）';
+            regionBtnEl.innerText = '切換台灣';
+        } else {
+            regionTitleEl.innerText = '地區環境（台灣 TWD）';
+            regionBtnEl.innerText = '切換馬來西亞';
+        }
+
+        const accGridEl = document.getElementById('settings-accounts-grid');
+        accGridEl.className = 'accounts-grid' + (keys.length === 3 ? ' cols-3' : '');
+        const textColors = getAccTextColors();
+        accGridEl.innerHTML = keys.map((k, idx) =>
+            `<div class="account-card"><div class="account-card-name">${names[k]}</div><div class="account-card-value" style="color: ${textColors[idx] || 'var(--text-main)'};" id="acc-${k}-val">0</div></div>`
+        ).join('');
+
+        const defaultSingle = keys.includes('cash') ? 'cash' : keys[0];
+        const singleInput = document.getElementById('tx-single-acc');
+        if (!keys.includes(singleInput.value)) singleInput.value = defaultSingle;
+
+        const defaultFrom = keys[0];
+        const defaultTo = keys.includes('cash') && keys[0] !== 'cash' ? 'cash' : (keys[1] || keys[0]);
+        selectOption('tx-from-acc-wrapper', defaultFrom, names[defaultFrom]);
+        selectOption('tx-to-acc-wrapper', defaultTo, names[defaultTo]);
+
+        const fromOpts = document.getElementById('tx-from-acc-options');
+        const toOpts = document.getElementById('tx-to-acc-options');
+        fromOpts.innerHTML = keys.map((k, idx) =>
+            `<div class="custom-option${idx === 0 ? ' selected' : ''}" onclick="selectOption('tx-from-acc-wrapper', '${k}', '${names[k]}')">${names[k]}</div>`
+        ).join('');
+        toOpts.innerHTML = keys.map((k) =>
+            `<div class="custom-option${k === defaultTo ? ' selected' : ''}" onclick="selectOption('tx-to-acc-wrapper', '${k}', '${names[k]}')">${names[k]}</div>`
+        ).join('');
+
+        renderAccountGrid();
+    }
+
+    function toggleRegionMode() {
+        const nextRegion = currentRegion === 'tw' ? 'my' : 'tw';
+        const nextCfg = REGION_CONFIGS[nextRegion];
+        if (partialSelectMode) exitPartialSelectMode();
+        showLoadingAndExecute(() => {
+            currentRegion = nextRegion;
+            localStorage.setItem('pure_money_region', currentRegion);
+            db = loadRegionDB(currentRegion);
+            editingTxId = null;
+            targetDeleteId = null;
+            applyRegionTheme();
+            syncRegionStaticUI();
+            if (myPieChart) { myPieChart.destroy(); myPieChart = null; }
+            if (myLedgerChart) { myLedgerChart.destroy(); myLedgerChart = null; }
+            renderApp();
+            showAlert(`已切換至${nextCfg.name}記帳環境（${nextCfg.currency}），資料完全獨立。`);
+        });
     }
 
     function ipFormatDisplay(valStr) {
@@ -1106,7 +1197,9 @@
         ipUpdateUI();
     }
 
-    function saveDB() { localStorage.setItem('pure_money_db', JSON.stringify(db)); }
+    function saveDB() {
+        localStorage.setItem(getRegionCfg().dbKey, JSON.stringify(db));
+    }
     function toDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function getCutoffEndMs() { return new Date(viewingDate.getFullYear(), viewingDate.getMonth(), viewingDate.getDate(), 23, 59, 59, 999).getTime(); }
 
@@ -1420,13 +1513,17 @@
     }
 
     function renderAccountGrid() {
-        const currentAcc = document.getElementById('tx-single-acc').value || 'cash';
+        const keys = getAccKeys();
+        const names = getAccNames();
+        const currentAcc = keys.includes(document.getElementById('tx-single-acc').value) ? document.getElementById('tx-single-acc').value : keys[0];
+        document.getElementById('tx-single-acc').value = currentAcc;
         const grid = document.getElementById('tx-single-acc-grid');
+        grid.className = 'acc-grid' + (keys.length === 3 ? ' cols-3' : '');
         grid.innerHTML = '';
-        accKeys.forEach(key => {
+        keys.forEach(key => {
             const div = document.createElement('div');
             div.className = 'acc-grid-item' + (currentAcc === key ? ' active' : '');
-            div.innerText = accNames[key];
+            div.innerText = names[key];
             div.onclick = () => { document.getElementById('tx-single-acc').value = key; renderAccountGrid(); closeCalc(); };
             grid.appendChild(div);
         });
@@ -1501,7 +1598,11 @@
     function handleUrlParams() {
         const p = new URLSearchParams(window.location.search);
         if (p.get('action') === 'add') {
-            const amount = parseFloat(p.get('amount')), note = p.get('note') || '', type = p.get('type') || 'expense', acc = p.get('acc') || 'cash', cat = p.get('category') || '其他';
+            const keys = getAccKeys();
+            const amount = parseFloat(p.get('amount')), note = p.get('note') || '', type = p.get('type') || 'expense';
+            const rawAcc = p.get('acc') || keys[0];
+            const acc = keys.includes(rawAcc) ? rawAcc : keys[0];
+            const cat = p.get('category') || '其他';
             if (amount) {
                 const nowMs = Date.now();
                 db.transactions.push({ id: nowMs, createdAt: nowMs, timestamp: nowMs, type, amount, category: type === 'transfer' ? '轉帳' : cat, note, singleAcc: acc });
@@ -1585,14 +1686,23 @@
         resetAllSwipes(); closeDayTxDetailModal(); closeCatDetailModal();
         const tx = db.transactions.find(t => t.id === id);
         if (!tx) return;
+        const keys = getAccKeys();
+        const names = getAccNames();
         editingTxId = id;
         document.getElementById('modal-title').style.display = 'block';
         document.getElementById('btn-save-tx').innerText = '儲存修改';
         txModalDate = new Date(tx.timestamp); formatTxDate();
         selectedCategory = tx.category || (tx.type === 'income' ? '生活費' : '吃');
         setTxType(tx.type);
-        if (tx.type === 'transfer') { selectOption('tx-from-acc-wrapper', tx.fromAcc, accNames[tx.fromAcc]); selectOption('tx-to-acc-wrapper', tx.toAcc, accNames[tx.toAcc]); }
-        else { document.getElementById('tx-single-acc').value = tx.singleAcc; renderAccountGrid(); }
+        if (tx.type === 'transfer') {
+            const fKey = keys.includes(tx.fromAcc) ? tx.fromAcc : keys[0];
+            const tKey = keys.includes(tx.toAcc) ? tx.toAcc : (keys[1] || keys[0]);
+            selectOption('tx-from-acc-wrapper', fKey, names[fKey]);
+            selectOption('tx-to-acc-wrapper', tKey, names[tKey]);
+        } else {
+            document.getElementById('tx-single-acc').value = keys.includes(tx.singleAcc) ? tx.singleAcc : keys[0];
+            renderAccountGrid();
+        }
         document.getElementById('tx-amount').value = tx.amount;
         document.getElementById('tx-note').value = tx.note || '';
         closeCalc();
@@ -1644,21 +1754,33 @@
 
     function updateChart(balObj) {
         const ctx = document.getElementById('myChart'), isDark = document.body.classList.contains('dark-mode');
-        const dataVals = [balObj.post, balObj.cash, balObj.jko, balObj.easycard];
-        const sum = dataVals.reduce((a, b) => a + b, 0), allZero = sum === 0, displayData = allZero ? [1,1,1,1] : dataVals;
+        const keys = getAccKeys();
+        const names = getAccNames();
+        const colors = getAccColors();
+        const labels = keys.map(k => names[k]);
+        const dataVals = keys.map(k => balObj[k] || 0);
+        const sum = dataVals.reduce((a, b) => a + b, 0), allZero = sum === 0, displayData = allZero ? keys.map(() => 1) : dataVals;
         latestTotalBalance = sum;
         renderTotalBalanceDisplay();
 
         const bWidth = isDark ? 2 : 3, bColor = isDark ? '#1a2a3a' : '#f4faff';
-        if (myPieChart) { myPieChart.data.datasets[0].data = displayData; myPieChart.data.datasets[0].borderWidth = bWidth; myPieChart.data.datasets[0].borderColor = bColor; myPieChart.update(); }
-        else {
+        if (myPieChart) {
+            myPieChart.data.labels = labels;
+            myPieChart.data.datasets[0].data = displayData;
+            myPieChart.data.datasets[0].backgroundColor = colors;
+            myPieChart.data.datasets[0].borderWidth = bWidth;
+            myPieChart.data.datasets[0].borderColor = bColor;
+            myPieChart.update();
+        } else {
             myPieChart = new Chart(ctx, {
-                type: 'pie', data: { labels: ['郵局','現金','街口','悠游卡'], datasets: [{ data: displayData, backgroundColor: accColors, borderWidth: bWidth, borderColor: bColor }] },
+                type: 'pie', data: { labels, datasets: [{ data: displayData, backgroundColor: colors, borderWidth: bWidth, borderColor: bColor }] },
                 options: { responsive: true, maintainAspectRatio: false, layout: { padding: 10 }, plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: c => allZero ? ' 0' : ' ' + dataVals[c.dataIndex] } } } }
             });
         }
-        const leg = document.getElementById('pie-legend'); leg.innerHTML = '';
-        ['郵局','現金','街口','悠游卡'].forEach((l, i) => { leg.innerHTML += `<div class="legend-item"><div class="legend-left"><span class="legend-color" style="background:${accColors[i]}"></span><span>${l}</span></div><span style="font-size:16px;">${dataVals[i].toLocaleString()}</span></div>`; });
+        const leg = document.getElementById('pie-legend');
+        leg.style.gridTemplateColumns = keys.length === 3 ? '1fr' : '1fr 1fr';
+        leg.innerHTML = '';
+        labels.forEach((l, i) => { leg.innerHTML += `<div class="legend-item"><div class="legend-left"><span class="legend-color" style="background:${colors[i]}"></span><span>${l}</span></div><span style="font-size:16px;">${dataVals[i].toLocaleString()}</span></div>`; });
     }
 
     function setLedgerRange(days) { ledgerRangeDays = days; document.querySelectorAll('#page-ledger .time-btn').forEach(b => b.classList.remove('active')); document.getElementById(`btn-range-${days}`).classList.add('active'); renderApp(); }
@@ -1754,24 +1876,37 @@
     }
 
     function calculateCurrentBalances(cutoffMs) {
-        let bal = { post: 0, cash: 0, jko: 0, easycard: 0 };
+        const keys = getAccKeys();
+        let bal = {};
+        keys.forEach(k => { bal[k] = 0; });
         let filteredTx = db.transactions.filter(tx => tx.timestamp <= cutoffMs);
         filteredTx.sort((a, b) => a.timestamp - b.timestamp || getCreatedOrder(a) - getCreatedOrder(b)).forEach(tx => {
             if (tx.type === 'adjust') {
+                if (!keys.includes(tx.singleAcc)) return;
                 if (tx.prevAmount != null) bal[tx.singleAcc] += (tx.amount - tx.prevAmount);
                 else bal[tx.singleAcc] = tx.amount;
-            } else if (tx.type === 'expense') bal[tx.singleAcc] -= tx.amount;
-            else if (tx.type === 'income') bal[tx.singleAcc] += tx.amount;
-            else if (tx.type === 'transfer') { bal[tx.fromAcc] -= tx.amount; bal[tx.toAcc] += tx.amount; }
+            } else if (tx.type === 'expense') {
+                if (keys.includes(tx.singleAcc)) bal[tx.singleAcc] -= tx.amount;
+            } else if (tx.type === 'income') {
+                if (keys.includes(tx.singleAcc)) bal[tx.singleAcc] += tx.amount;
+            } else if (tx.type === 'transfer') {
+                if (keys.includes(tx.fromAcc)) bal[tx.fromAcc] -= tx.amount;
+                if (keys.includes(tx.toAcc)) bal[tx.toAcc] += tx.amount;
+            }
         });
         return { bal, filteredTx };
     }
 
     function generateTxHTML(tx, hideDate = false, allowSelect = false) {
+        const names = getAccNames();
+        const fromLabel = names[tx.fromAcc] || tx.fromAcc || '';
+        const toLabel = names[tx.toAcc] || tx.toAcc || '';
+        const singleLabel = names[tx.singleAcc] || tx.singleAcc || '';
+
         let amountText = '', accText = '';
-        if (tx.type === 'expense') { amountText = `- ${tx.amount}`; accText = `從 ${accNames[tx.singleAcc]} 扣款`; }
-        else if (tx.type === 'income') { amountText = `+ ${tx.amount}`; accText = `存入 ${accNames[tx.singleAcc]}`; }
-        else if (tx.type === 'transfer') { amountText = `${tx.amount}`; accText = `${accNames[tx.fromAcc]} -> ${accNames[tx.toAcc]}`; }
+        if (tx.type === 'expense') { amountText = `- ${tx.amount}`; accText = `從 ${singleLabel} 扣款`; }
+        else if (tx.type === 'income') { amountText = `+ ${tx.amount}`; accText = `存入 ${singleLabel}`; }
+        else if (tx.type === 'transfer') { amountText = `${tx.amount}`; accText = `${fromLabel} -> ${toLabel}`; }
         const d = new Date(tx.timestamp);
         const mdStr = `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
         const catName = tx.type === 'transfer' ? '轉帳' : (tx.category || '其他');
@@ -1886,10 +2021,10 @@
         const { bal } = calculateCurrentBalances(cutoffMs);
         updateChart(bal);
 
-        document.getElementById('acc-post-val').innerText = bal.post.toLocaleString();
-        document.getElementById('acc-cash-val').innerText = bal.cash.toLocaleString();
-        document.getElementById('acc-jko-val').innerText = bal.jko.toLocaleString();
-        document.getElementById('acc-easy-val').innerText = bal.easycard.toLocaleString();
+        getAccKeys().forEach(k => {
+            const valEl = document.getElementById(`acc-${k}-val`);
+            if (valEl) valEl.innerText = (bal[k] || 0).toLocaleString();
+        });
 
         renderDetailsPage();
 
@@ -1962,24 +2097,32 @@
 
     function openModal() {
         if (partialSelectMode) exitPartialSelectMode();
+        const keys = getAccKeys();
         editingTxId = null; document.getElementById('modal-title').style.display = 'none'; document.getElementById('btn-save-tx').innerText = '記錄';
         txModalDate = new Date(viewingDate); formatTxDate();
-        selectedCategory = '吃'; document.getElementById('tx-single-acc').value = 'cash'; renderAccountGrid();
+        selectedCategory = '吃';
+        document.getElementById('tx-single-acc').value = keys.includes('cash') ? 'cash' : keys[0];
+        renderAccountGrid();
         const m = document.getElementById('add-modal'); m.style.display = 'flex'; setTimeout(() => m.classList.add('show'), 10);
         document.getElementById('tx-amount').value = ''; document.getElementById('tx-note').value = ''; closeCalc(); setTxType('expense'); trackModal(true);
     }
     function closeModal() { closeCalc(); const m = document.getElementById('add-modal'); m.classList.remove('show'); setTimeout(() => m.style.display = 'none', 300); editingTxId = null; trackModal(false); }
 
     function openAdjustHistoryModal() {
+        const names = getAccNames();
+        const keys = getAccKeys();
         const list = document.getElementById('adjust-history-list'); list.innerHTML = '';
-        const adjustTxs = db.transactions.filter(t => t.type === 'adjust').sort((a,b) => getCreatedOrder(b) - getCreatedOrder(a));
+        const adjustTxs = db.transactions.filter(t => t.type === 'adjust' && keys.includes(t.singleAcc)).sort((a,b) => getCreatedOrder(b) - getCreatedOrder(a));
         if (!adjustTxs.length) list.innerHTML = '<div style="text-align:center; padding: 20px; color: var(--text-light); font-size: 14px;">尚無戶口修改記錄</div>';
         else {
             let groups = [];
             adjustTxs.forEach(tx => { let g = groups.find(x => Math.abs(x.ts - tx.timestamp) < 50); if (g) g.txs.push(tx); else groups.push({ ts: tx.timestamp, txs: [tx] }); });
             groups.forEach(g => {
                 const d = new Date(g.ts), ds = `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-                let lines = g.txs.map(tx => (tx.prevAmount != null && tx.prevAmount !== tx.amount) ? `${accNames[tx.singleAcc]}：${tx.prevAmount.toLocaleString()} -> ${tx.amount.toLocaleString()}` : `${accNames[tx.singleAcc]}：${tx.amount.toLocaleString()}`).join('<br>');
+                let lines = g.txs.map(tx => {
+                    const label = names[tx.singleAcc] || tx.singleAcc;
+                    return (tx.prevAmount != null && tx.prevAmount !== tx.amount) ? `${label}：${tx.prevAmount.toLocaleString()} -> ${tx.amount.toLocaleString()}` : `${label}：${tx.amount.toLocaleString()}`;
+                }).join('<br>');
                 list.innerHTML += `<div class="history-record-item"><div class="history-record-time">${ds}</div><div class="history-record-detail">${lines}</div></div>`;
             });
         }
@@ -1988,26 +2131,40 @@
     function closeAdjustHistoryModal() { const m = document.getElementById('adjust-history-modal'); m.classList.remove('show'); setTimeout(() => m.style.display = 'none', 300); trackModal(false); }
 
     function openBalanceModal() {
+        const keys = getAccKeys();
+        const names = getAccNames();
         const { bal } = calculateCurrentBalances(getCutoffEndMs());
-        document.getElementById('init-post').value = bal.post; document.getElementById('init-cash').value = bal.cash;
-        document.getElementById('init-jko').value = bal.jko; document.getElementById('init-easycard').value = bal.easycard;
+        const container = document.getElementById('balance-inputs-container');
+        container.innerHTML = keys.map(k =>
+            `<div class="form-group"><label>${names[k]}</label><input type="number" id="init-${k}" inputmode="decimal" value="${bal[k] || 0}"></div>`
+        ).join('');
         const m = document.getElementById('balance-modal'); m.style.display = 'flex'; setTimeout(() => m.classList.add('show'), 10); trackModal(true);
     }
     function closeBalanceModal() { const m = document.getElementById('balance-modal'); m.classList.remove('show'); setTimeout(() => m.style.display = 'none', 300); trackModal(false); }
     function saveInitialBalances() {
+        const keys = getAccKeys();
         const { bal: prevBal } = calculateCurrentBalances(getCutoffEndMs());
-        const nP = parseFloat(document.getElementById('init-post').value) || 0, nC = parseFloat(document.getElementById('init-cash').value) || 0;
-        const nJ = parseFloat(document.getElementById('init-jko').value) || 0, nE = parseFloat(document.getElementById('init-easycard').value) || 0;
         const ts = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), viewingDate.getDate(), 12, 0, 0).getTime();
         const createdBase = Date.now();
-        db.transactions.push({ id: createdBase, createdAt: createdBase, timestamp: ts, type: 'adjust', singleAcc: 'post', prevAmount: prevBal.post, amount: nP, note: '系統校正' });
-        db.transactions.push({ id: createdBase+1, createdAt: createdBase+1, timestamp: ts+1, type: 'adjust', singleAcc: 'cash', prevAmount: prevBal.cash, amount: nC, note: '系統校正' });
-        db.transactions.push({ id: createdBase+2, createdAt: createdBase+2, timestamp: ts+2, type: 'adjust', singleAcc: 'jko', prevAmount: prevBal.jko, amount: nJ, note: '系統校正' });
-        db.transactions.push({ id: createdBase+3, createdAt: createdBase+3, timestamp: ts+3, type: 'adjust', singleAcc: 'easycard', prevAmount: prevBal.easycard, amount: nE, note: '系統校正' });
+        keys.forEach((k, idx) => {
+            const inputEl = document.getElementById(`init-${k}`);
+            const nextVal = parseFloat(inputEl ? inputEl.value : 0) || 0;
+            db.transactions.push({
+                id: createdBase + idx,
+                createdAt: createdBase + idx,
+                timestamp: ts + idx,
+                type: 'adjust',
+                singleAcc: k,
+                prevAmount: prevBal[k] || 0,
+                amount: nextVal,
+                note: '系統校正'
+            });
+        });
         saveDB(); closeBalanceModal(); formatViewingDate(); showAlert('餘額校正成功！', () => switchPage('home'));
     }
 
     function exportData() {
+        const cfg = getRegionCfg();
         const cleanTx = (db.transactions || []).map(tx => {
             const item = { id: tx.id, createdAt: getCreatedOrder(tx), timestamp: tx.timestamp, type: tx.type, amount: tx.amount, note: tx.note || '' };
             if (tx.type === 'adjust') { item.singleAcc = tx.singleAcc; if (tx.prevAmount != null) item.prevAmount = tx.prevAmount; }
@@ -2015,8 +2172,8 @@
             else { item.category = tx.category || '其他'; item.singleAcc = tx.singleAcc; }
             return item;
         });
-        const url = URL.createObjectURL(new Blob([JSON.stringify({ transactions: cleanTx }, null, 2)], { type: 'application/json' }));
-        const a = document.createElement('a'); a.href = url; a.download = `記帳備份_${toDateKey(new Date())}.json`;
+        const url = URL.createObjectURL(new Blob([JSON.stringify({ region: cfg.code, currency: cfg.currency, transactions: cleanTx }, null, 2)], { type: 'application/json' }));
+        const a = document.createElement('a'); a.href = url; a.download = `記帳備份_${cfg.name}_${toDateKey(new Date())}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -2037,16 +2194,26 @@
                 })
             };
             saveDB(); viewingDate = new Date(); miniCalMonthDate = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1); formatViewingDate(); e.target.value = '';
-            try { renderApp(); showAlert('資料匯入成功！', () => switchPage('home')); }
+            try { renderApp(); showAlert(`資料已匯入至${getRegionCfg().name}環境！`, () => switchPage('home')); }
             catch (err) { console.error(err); showAlert('資料已存檔，但畫面更新出錯：' + err.message); }
         };
         r.onerror = () => { e.target.value = ''; showAlert('讀取檔案失敗！'); };
         r.readAsText(f);
     }
 
-    function toggleTheme() { document.body.classList.toggle('dark-mode'); updateThemeMeta(); localStorage.setItem('pure_money_theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); renderApp(); }
-    if (localStorage.getItem('pure_money_theme') === 'dark') document.body.classList.add('dark-mode');
-    updateThemeMeta(); formatViewingDate(); handleUrlParams(); renderApp();
+    function toggleTheme() {
+        const cfg = getRegionCfg();
+        document.body.classList.toggle('dark-mode');
+        updateThemeMeta();
+        localStorage.setItem(cfg.themeKey, document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        renderApp();
+    }
+
+    applyRegionTheme();
+    syncRegionStaticUI();
+    formatViewingDate();
+    handleUrlParams();
+    renderApp();
 </script>
 </body>
 </html>
