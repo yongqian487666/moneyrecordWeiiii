@@ -942,6 +942,11 @@
         waitingForNew: false
     };
 
+    // 取得該筆紀錄的「實際新增成功時間戳」（不顯示於畫面，專門用於決定新舊排序）
+    function getCreatedOrder(tx) {
+        return Number(tx.createdAt ?? tx.id ?? tx.timestamp) || 0;
+    }
+
     function ipFormatDisplay(valStr) {
         if (valStr === '錯誤') return '錯誤';
         if (valStr.endsWith('.')) {
@@ -1307,7 +1312,7 @@
 
         const dayExpTxs = db.transactions
             .filter(t => t.type === 'expense' && t.timestamp >= dayStart && t.timestamp <= effectiveEnd)
-            .sort((a, b) => b.timestamp - a.timestamp || b.id - a.id);
+            .sort((a, b) => getCreatedOrder(b) - getCreatedOrder(a));
 
         const totalExp = dayExpTxs.reduce((s, t) => s + t.amount, 0);
         document.getElementById('day-tx-detail-title').innerText = `${y}/${String(m + 1).padStart(2, '0')}/${String(day).padStart(2, '0')} 消費記錄`;
@@ -1498,7 +1503,8 @@
         if (p.get('action') === 'add') {
             const amount = parseFloat(p.get('amount')), note = p.get('note') || '', type = p.get('type') || 'expense', acc = p.get('acc') || 'cash', cat = p.get('category') || '其他';
             if (amount) {
-                db.transactions.push({ id: Date.now(), timestamp: Date.now(), type, amount, category: type === 'transfer' ? '轉帳' : cat, note, singleAcc: acc });
+                const nowMs = Date.now();
+                db.transactions.push({ id: nowMs, createdAt: nowMs, timestamp: nowMs, type, amount, category: type === 'transfer' ? '轉帳' : cat, note, singleAcc: acc });
                 saveDB(); window.history.replaceState(null, '', window.location.pathname);
                 setTimeout(() => { showAlert(`✅ 捷徑記帳成功：${cat} $${amount}`); renderApp(); }, 500);
             }
@@ -1750,7 +1756,7 @@
     function calculateCurrentBalances(cutoffMs) {
         let bal = { post: 0, cash: 0, jko: 0, easycard: 0 };
         let filteredTx = db.transactions.filter(tx => tx.timestamp <= cutoffMs);
-        filteredTx.sort((a, b) => a.timestamp - b.timestamp || a.id - b.id).forEach(tx => {
+        filteredTx.sort((a, b) => a.timestamp - b.timestamp || getCreatedOrder(a) - getCreatedOrder(b)).forEach(tx => {
             if (tx.type === 'adjust') {
                 if (tx.prevAmount != null) bal[tx.singleAcc] += (tx.amount - tx.prevAmount);
                 else bal[tx.singleAcc] = tx.amount;
@@ -1788,10 +1794,10 @@
         if (kw) { const k = kw.toLowerCase(); txList = txList.filter(t => (t.note && t.note.toLowerCase().includes(k)) || (t.category && t.category.toLowerCase().includes(k))); }
         const s = document.getElementById(sortId).value;
         txList.sort((a, b) => {
-            if (s === 'date-desc') return (b.timestamp - a.timestamp) || (b.id - a.id);
-            if (s === 'date-asc') return (a.timestamp - b.timestamp) || (a.id - b.id);
-            if (s === 'amount-desc') return (b.amount - a.amount) || (b.id - a.id);
-            return (a.amount - b.amount) || (a.id - b.id);
+            if (s === 'date-desc') return (getCreatedOrder(b) - getCreatedOrder(a)) || (b.timestamp - a.timestamp);
+            if (s === 'date-asc') return (getCreatedOrder(a) - getCreatedOrder(b)) || (a.timestamp - b.timestamp);
+            if (s === 'amount-desc') return (b.amount - a.amount) || (getCreatedOrder(b) - getCreatedOrder(a));
+            return (a.amount - b.amount) || (getCreatedOrder(b) - getCreatedOrder(a));
         });
         return txList;
     }
@@ -1931,16 +1937,18 @@
         if (currentType === 'transfer' && fAcc === tAcc) { showAlert('轉出跟轉入不能是同一個帳戶！'); return; }
 
         const now = new Date();
+        const nowMs = now.getTime();
         const txTs = new Date(txModalDate.getFullYear(), txModalDate.getMonth(), txModalDate.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
         if (editingTxId) {
             const idx = db.transactions.findIndex(t => t.id === editingTxId);
             if (idx > -1) {
                 const finalTs = (toDateKey(txModalDate) !== toDateKey(new Date(db.transactions[idx].timestamp))) ? txTs : db.transactions[idx].timestamp;
-                db.transactions[idx] = { ...db.transactions[idx], timestamp: finalTs, type: currentType, amount, category: currentType === 'transfer' ? '轉帳' : selectedCategory, note, singleAcc: acc, fromAcc: fAcc, toAcc: tAcc };
+                const preservedCreated = db.transactions[idx].createdAt ?? db.transactions[idx].id;
+                db.transactions[idx] = { ...db.transactions[idx], createdAt: preservedCreated, timestamp: finalTs, type: currentType, amount, category: currentType === 'transfer' ? '轉帳' : selectedCategory, note, singleAcc: acc, fromAcc: fAcc, toAcc: tAcc };
             }
             editingTxId = null;
         } else {
-            let newTx = { id: Date.now(), timestamp: txTs, type: currentType, amount, category: currentType === 'transfer' ? '轉帳' : selectedCategory, note };
+            let newTx = { id: nowMs, createdAt: nowMs, timestamp: txTs, type: currentType, amount, category: currentType === 'transfer' ? '轉帳' : selectedCategory, note };
             if (currentType === 'transfer') { newTx.fromAcc = fAcc; newTx.toAcc = tAcc; } else newTx.singleAcc = acc;
             db.transactions.push(newTx);
         }
@@ -1964,7 +1972,7 @@
 
     function openAdjustHistoryModal() {
         const list = document.getElementById('adjust-history-list'); list.innerHTML = '';
-        const adjustTxs = db.transactions.filter(t => t.type === 'adjust').sort((a,b) => b.timestamp - a.timestamp);
+        const adjustTxs = db.transactions.filter(t => t.type === 'adjust').sort((a,b) => getCreatedOrder(b) - getCreatedOrder(a));
         if (!adjustTxs.length) list.innerHTML = '<div style="text-align:center; padding: 20px; color: var(--text-light); font-size: 14px;">尚無戶口修改記錄</div>';
         else {
             let groups = [];
@@ -1991,16 +1999,17 @@
         const nP = parseFloat(document.getElementById('init-post').value) || 0, nC = parseFloat(document.getElementById('init-cash').value) || 0;
         const nJ = parseFloat(document.getElementById('init-jko').value) || 0, nE = parseFloat(document.getElementById('init-easycard').value) || 0;
         const ts = new Date(viewingDate.getFullYear(), viewingDate.getMonth(), viewingDate.getDate(), 12, 0, 0).getTime();
-        db.transactions.push({ id: ts, timestamp: ts, type: 'adjust', singleAcc: 'post', prevAmount: prevBal.post, amount: nP, note: '系統校正' });
-        db.transactions.push({ id: ts+1, timestamp: ts+1, type: 'adjust', singleAcc: 'cash', prevAmount: prevBal.cash, amount: nC, note: '系統校正' });
-        db.transactions.push({ id: ts+2, timestamp: ts+2, type: 'adjust', singleAcc: 'jko', prevAmount: prevBal.jko, amount: nJ, note: '系統校正' });
-        db.transactions.push({ id: ts+3, timestamp: ts+3, type: 'adjust', singleAcc: 'easycard', prevAmount: prevBal.easycard, amount: nE, note: '系統校正' });
+        const createdBase = Date.now();
+        db.transactions.push({ id: createdBase, createdAt: createdBase, timestamp: ts, type: 'adjust', singleAcc: 'post', prevAmount: prevBal.post, amount: nP, note: '系統校正' });
+        db.transactions.push({ id: createdBase+1, createdAt: createdBase+1, timestamp: ts+1, type: 'adjust', singleAcc: 'cash', prevAmount: prevBal.cash, amount: nC, note: '系統校正' });
+        db.transactions.push({ id: createdBase+2, createdAt: createdBase+2, timestamp: ts+2, type: 'adjust', singleAcc: 'jko', prevAmount: prevBal.jko, amount: nJ, note: '系統校正' });
+        db.transactions.push({ id: createdBase+3, createdAt: createdBase+3, timestamp: ts+3, type: 'adjust', singleAcc: 'easycard', prevAmount: prevBal.easycard, amount: nE, note: '系統校正' });
         saveDB(); closeBalanceModal(); formatViewingDate(); showAlert('餘額校正成功！', () => switchPage('home'));
     }
 
     function exportData() {
         const cleanTx = (db.transactions || []).map(tx => {
-            const item = { id: tx.id, timestamp: tx.timestamp, type: tx.type, amount: tx.amount, note: tx.note || '' };
+            const item = { id: tx.id, createdAt: getCreatedOrder(tx), timestamp: tx.timestamp, type: tx.type, amount: tx.amount, note: tx.note || '' };
             if (tx.type === 'adjust') { item.singleAcc = tx.singleAcc; if (tx.prevAmount != null) item.prevAmount = tx.prevAmount; }
             else if (tx.type === 'transfer') { item.category = '轉帳'; item.fromAcc = tx.fromAcc; item.toAcc = tx.toAcc; }
             else { item.category = tx.category || '其他'; item.singleAcc = tx.singleAcc; }
@@ -2023,6 +2032,7 @@
             db = {
                 transactions: parsed.transactions.map(tx => {
                     if ((tx.type === 'expense' || tx.type === 'income') && !tx.category) tx.category = '其他';
+                    if (tx.createdAt == null) tx.createdAt = tx.id ?? tx.timestamp;
                     return tx;
                 })
             };
